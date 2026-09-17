@@ -1,4 +1,15 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req, Headers } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  Req,
+  Headers,
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { CreateUserDto, LoginUserDto } from './dto/index';
 import { AuthGuard } from '@nestjs/passport';
@@ -6,11 +17,10 @@ import { GetUser } from './decorators/get-user.decorator';
 import { User } from './entities/user.entity';
 import { RawHeaders } from './decorators/raw-headers.decorator';
 import type { IncomingHttpHeaders } from 'http';
-import { UserRoleGuard, } from './guards/user-role-guard/user-role.guard';
+import { UserRoleGuard } from './guards/user-role-guard/user-role.guard';
 import { RoleProtected } from './decorators/role-protected.decorator';
 import { ValidRoles } from './interfaces/valid-roels';
 import { Auth } from './decorators/auth.decorator';
-
 
 @Controller('auth')
 export class AuthController {
@@ -22,56 +32,49 @@ export class AuthController {
   }
 
   @Post('login')
-  loginUser(@Body() loginUserDto:LoginUserDto){
-    return this.authService.login(loginUserDto)
+  loginUser(@Body() loginUserDto: LoginUserDto) {
+    return this.authService.login(loginUserDto);
   }
-
 
   @Get('check-status')
   @Auth()
-  checkAuthStatus(
-    @GetUser() user:User
-  ){
-    return this.authService.checkAuthStatus(user)
+  checkAuthStatus(@GetUser() user: User) {
+    return this.authService.checkAuthStatus(user);
   }
 
   @Get('private')
   @UseGuards(AuthGuard())
   testingPrivateRoute(
     @GetUser() user: User,
-    @GetUser('email') userEmail:string,
+    @GetUser('email') userEmail: string,
     @RawHeaders() rawHeaders: string[],
     @Headers() headers: IncomingHttpHeaders,
-  ){
-    return{
-      ok:true,
-      message: "Hola private",
+  ) {
+    return {
+      ok: true,
+      message: 'Hola private',
       user,
       userEmail,
-      headers
-    }
+      headers,
+    };
   }
 
   @Get('private2')
-  @RoleProtected(ValidRoles.admin, ValidRoles.superUser, ValidRoles.user)
+  @RoleProtected(ValidRoles.admin)
   @UseGuards(AuthGuard(), UserRoleGuard)
-  privateRoute2(
-    @GetUser() user: User
-  ){
+  privateRoute2(@GetUser() user: User) {
     return {
-      ok:true,
-      user
-    }
+      ok: true,
+      user,
+    };
   }
 
   @Get('private3')
   @Auth(ValidRoles.admin)
-  private3(
-    @GetUser() user:User
-  ){
+  private3(@GetUser() user: User) {
     return {
-      ok:true,
-      user
-    }
+      ok: true,
+      user,
+    };
   }
 }
