@@ -14,7 +14,7 @@ import {
 } from '@nestjs/common';
 import { PhotosService } from './photos.service';
 import { CreatePhotoDto } from './dto/create-photo.dto';
-import { UpdatePhotoDto } from './dto/update-photo.dto';
+//import { UpdatePhotoDto } from './dto/update-photo.dto'; De momento no permito cambiar nada, solo el propio archivo
 import { FileInterceptor } from '@nestjs/platform-express';
 import { photoFilter, photoNamer } from './helpers/index';
 import { diskStorage, memoryStorage } from 'multer';
@@ -38,11 +38,6 @@ export class PhotosController {
     return this.photosService.create(createPhotoDto, photoFile);
   }
 
-  @Get()
-  findAll() {
-    return this.photosService.findAll();
-  }
-
   @Get('user/:id_user')
   findUserPhotos(@Param('id_user', ParseUUIDPipe) id: string) {
     return this.photosService.findUserPhotos(id);
@@ -54,20 +49,25 @@ export class PhotosController {
     res.sendFile(path);
   }
 
-  // @Get('product/:imageName')
-  //   findProductImage(@Res() res: Response, @Param('imageName') imageName: string) {
-  //     const path = this.filesService.getStaticProductImage(imageName);
-
-  //     res.sendFile(path);
-  //   }
-
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updatePhotoDto: UpdatePhotoDto) {
-    return this.photosService.update(+id, updatePhotoDto);
+  @UseInterceptors(
+    FileInterceptor('photo', {
+      fileFilter: photoFilter,
+      storage: memoryStorage(),
+    }),
+  )
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @UploadedFile() newPhotoFile: Express.Multer.File,
+  ) {
+    if (!newPhotoFile) {
+      throw new BadRequestException('Make sure that the photo is an image');
+    }
+    return this.photosService.update(id, newPhotoFile);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.photosService.remove(+id);
+  remove(@Param('id', ParseUUIDPipe) id: string) {
+    return this.photosService.remove(id);
   }
 }

@@ -6,7 +6,7 @@ import { Photo } from './entities/photo.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { v4 } from 'uuid';
 import { join } from 'path';
-import { existsSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { ConfigService } from '@nestjs/config';
 
 @Injectable()
@@ -68,19 +68,43 @@ export class PhotosService {
 
     return userPhotos;
   }
-  findAll() {
-    return `This action returns all photos`;
+
+  async update(id_photo: string, newPhotoFile: Express.Multer.File) {
+    const existingPhoto = await this.photoRepository.findOneBy({
+      id_photo,
+    });
+
+    if (existingPhoto) {
+      const newFileExtension = newPhotoFile.mimetype.split('/')[1];
+      const newFilename = `${id_photo}.${newFileExtension}`;
+
+      const staticPath = join(__dirname, '../../static/photos');
+      const uploadPath = join(__dirname, '../../static/photos', newFilename);
+      writeFileSync(uploadPath, newPhotoFile.buffer);
+      try {
+        const newPhoto = await this.photoRepository.update(
+          { id_photo },
+          {
+            url: `${this.configService.get('HOST_API')}/photos/${newFilename}`,
+          },
+        );
+
+        const oldFiles = readdirSync(staticPath).filter(
+          (f) => f.startsWith(id_photo) && f !== newFilename,
+        );
+        oldFiles.forEach((f) => unlinkSync(join(staticPath, f)));
+
+        return await this.photoRepository.findOneBy({ id_photo });
+      } catch (error) {
+        unlinkSync(uploadPath);
+        throw new InternalServerErrorException(error);
+      }
+    } else {
+      throw new BadRequestException('There is not a photo in this position that can be updated');
+    }
   }
 
-  findOne(id: string) {
-    return `This action returns a #${id} photo`;
-  }
-
-  update(id: number, updatePhotoDto: UpdatePhotoDto) {
-    return `This action updates a #${id} photo`;
-  }
-
-  remove(id: number) {
+  remove(id: string) {
     return `This action removes a #${id} photo`;
   }
 }
