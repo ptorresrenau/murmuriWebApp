@@ -104,7 +104,25 @@ export class PhotosService {
     }
   }
 
-  remove(id: string) {
-    return `This action removes a #${id} photo`;
+  async remove(id_photo: string) {
+    const existingPhoto = await this.photoRepository.findOneBy({
+      id_photo,
+    });
+
+    if (existingPhoto) {
+      const staticPath = join(__dirname, '../../static/photos');
+
+      try {
+        await this.photoRepository.delete({ id_photo });
+
+        const oldFiles = readdirSync(staticPath).filter((f) => f.startsWith(id_photo));
+        oldFiles.forEach((f) => unlinkSync(join(staticPath, f)));
+        return { response: 'Photo deleted' };
+      } catch (error) {
+        throw new InternalServerErrorException(error);
+      }
+    } else {
+      throw new BadRequestException('There is not a photo with this id that can be removed');
+    }
   }
 }
