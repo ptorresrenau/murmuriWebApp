@@ -8,6 +8,7 @@ import { FilesModule } from './files/files.module';
 import { AuthModule } from './auth/auth.module';
 import { MessagesWsModule } from './messages-ws/messages-ws.module';
 import { PhotosModule } from './photos/photos.module';
+import { InterestsModule } from './interests/interests.module';
 
 @Module({
   imports: [
@@ -28,7 +29,8 @@ import { PhotosModule } from './photos/photos.module';
     FilesModule,
     AuthModule,
     MessagesWsModule,
-    PhotosModule
+    PhotosModule,
+    InterestsModule,
   ],
 })
 export class AppModule {}
