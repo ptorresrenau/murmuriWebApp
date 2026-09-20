@@ -19,23 +19,31 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { photoFilter, photoNamer } from './helpers/index';
 import { diskStorage, memoryStorage } from 'multer';
 import type { Response } from 'express';
+import { Auth } from '../auth/decorators/auth.decorator';
+import { GetUser } from '../common/decorators/get-user.decorator';
+import { User } from '../auth/entities/user.entity';
 
 @Controller('photos')
 export class PhotosController {
   constructor(private readonly photosService: PhotosService) {}
 
   @Post()
+  @Auth()
   @UseInterceptors(
     FileInterceptor('photo', {
       fileFilter: photoFilter,
       storage: memoryStorage(),
     }),
   )
-  create(@Body() createPhotoDto: CreatePhotoDto, @UploadedFile() photoFile: Express.Multer.File) {
+  create(
+    @Body() createPhotoDto: CreatePhotoDto,
+    @UploadedFile() photoFile: Express.Multer.File,
+    @GetUser() user: User,
+  ) {
     if (!photoFile) {
       throw new BadRequestException('Make sure that the photo is an image');
     }
-    return this.photosService.create(createPhotoDto, photoFile);
+    return this.photosService.create(user.id_user, createPhotoDto, photoFile);
   }
 
   @Get('user/:id_user')

@@ -1,9 +1,10 @@
 import { Type } from 'class-transformer';
-import { IsInt, IsNotEmpty, IsNumber, IsUUID, Max, Min } from 'class-validator';
+import { IsInt, IsNotEmpty, IsNumber, IsOptional, IsUUID, Max, Min } from 'class-validator';
 
 export class CreatePhotoDto {
   @IsUUID('all')
-  @IsNotEmpty()
+  //@IsNotEmpty()
+  @IsOptional()
   id_user: string;
 
   @Type(() => Number)

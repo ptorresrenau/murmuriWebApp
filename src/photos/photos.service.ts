@@ -17,8 +17,9 @@ export class PhotosService {
     private readonly configService: ConfigService,
   ) {}
 
-  async create(createPhotoDto: CreatePhotoDto, photoFile: Express.Multer.File) {
-    const { id_user, position } = createPhotoDto;
+  async create(id_user: string, createPhotoDto: CreatePhotoDto, photoFile: Express.Multer.File) {
+    console.log(id_user);
+    const { position } = createPhotoDto;
     const existingPhoto = await this.photoRepository.findOneBy({
       id_user,
       position,
