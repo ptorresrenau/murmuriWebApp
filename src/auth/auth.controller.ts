@@ -9,6 +9,7 @@ import {
   UseGuards,
   Req,
   Headers,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { CreateUserDto, LoginUserDto } from './dto/index';
@@ -42,6 +43,12 @@ export class AuthController {
     return this.authService.checkAuthStatus(user);
   }
 
+  //TO DO: update User (solo nombre y audio)
+
+  @Get('public/:id_user')
+  getPublicProfile(@Param('id_user', ParseUUIDPipe) id_user: string) {
+    return this.authService.getPublicProfile(id_user);
+  }
   @Get('private')
   @UseGuards(AuthGuard())
   testingPrivateRoute(

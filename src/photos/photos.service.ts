@@ -64,7 +64,7 @@ export class PhotosService {
     const userPhotos = await queryBuilder
       .select(['photos.position', 'photos.id_photo', 'photos.url'])
       .where('id_user =:id_user', { id_user })
-      .getMany();
+      .getRawMany();
 
     return userPhotos;
   }

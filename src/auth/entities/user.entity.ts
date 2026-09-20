@@ -7,6 +7,8 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { Product } from '../../products/entities';
+import { Photo } from '../../photos/entities/photo.entity';
+import { Interest } from '../../interests/entities/interest.entity';
 
 @Entity('users')
 export class User {
@@ -41,6 +43,12 @@ export class User {
 
   @OneToMany(() => Product, (product) => product.user)
   product: Product;
+
+  @OneToMany(() => Photo, (photo) => photo.user)
+  photo: Photo[];
+
+  @OneToMany(() => Interest, (interest) => interest.user)
+  interest: Interest[];
 
   @BeforeInsert()
   checkFieldsBeforeInsert() {
