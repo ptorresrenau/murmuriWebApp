@@ -1,26 +1,29 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, ParseUUIDPipe } from '@nestjs/common';
 import { InterestsService } from './interests.service';
 import { CreateInterestDto } from './dto/create-interest.dto';
+import { Auth } from '../auth/decorators/auth.decorator';
+import { GetUser } from '../common/decorators/get-user.decorator';
+import { User } from '../auth/entities/user.entity';
 
 @Controller('interests')
 export class InterestsController {
   constructor(private readonly interestsService: InterestsService) {}
 
-  @Post(':id_user')
-  create(
-    @Param('id_user', ParseUUIDPipe) id_user: string,
-    @Body() createInterestDto: CreateInterestDto,
-  ) {
-    return this.interestsService.create(id_user, createInterestDto);
+  @Post()
+  @Auth()
+  create(@Body() createInterestDto: CreateInterestDto, @GetUser() user: User) {
+    return this.interestsService.create(user.id_user, createInterestDto);
   }
 
-  @Get(':id_user')
-  findAll(@Param('id_user', ParseUUIDPipe) id_user: string) {
-    return this.interestsService.findAll(id_user);
+  @Get()
+  @Auth()
+  findAll(@GetUser() user: User) {
+    return this.interestsService.findAll(user.id_user);
   }
 
-  @Delete(':id')
-  remove(@Param('id', ParseUUIDPipe) id: string, @Body() createInterestDto: CreateInterestDto) {
-    return this.interestsService.remove(id, createInterestDto);
+  @Delete()
+  @Auth()
+  remove(@Body() createInterestDto: CreateInterestDto, @GetUser() user: User) {
+    return this.interestsService.remove(user.id_user, createInterestDto);
   }
 }

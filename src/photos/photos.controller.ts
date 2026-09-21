@@ -14,7 +14,6 @@ import {
 } from '@nestjs/common';
 import { PhotosService } from './photos.service';
 import { CreatePhotoDto } from './dto/create-photo.dto';
-//import { UpdatePhotoDto } from './dto/update-photo.dto'; De momento no permito cambiar nada, solo el propio archivo
 import { FileInterceptor } from '@nestjs/platform-express';
 import { photoFilter, photoNamer } from './helpers/index';
 import { diskStorage, memoryStorage } from 'multer';
@@ -46,18 +45,24 @@ export class PhotosController {
     return this.photosService.create(user.id_user, createPhotoDto, photoFile);
   }
 
-  @Get('user/:id_user')
-  findUserPhotos(@Param('id_user', ParseUUIDPipe) id: string) {
-    return this.photosService.findUserPhotos(id);
+  @Get('user/')
+  @Auth()
+  findUserPhotos(@GetUser() user: User) {
+    return this.photosService.findUserPhotos(user.id_user);
   }
 
   @Get(':photo_name')
-  findOnePhoto(@Res() res: Response, @Param('photo_name') photoName: string) {
-    const path = this.photosService.getStaticPhoto(photoName);
-    res.sendFile(path);
+  @Auth()
+  async findOnePhoto(
+    @Res() res: Response,
+    @Param('photo_name') photoName: string,
+    @GetUser() user: User,
+  ) {
+    res.sendFile(await this.photosService.getStaticPhoto(photoName, user.id_user));
   }
 
-  @Patch(':id')
+  @Patch()
+  @Auth()
   @UseInterceptors(
     FileInterceptor('photo', {
       fileFilter: photoFilter,
@@ -65,17 +70,19 @@ export class PhotosController {
     }),
   )
   update(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Body('id_photo', ParseUUIDPipe) id_photo: string,
     @UploadedFile() newPhotoFile: Express.Multer.File,
+    @GetUser() user: User,
   ) {
     if (!newPhotoFile) {
       throw new BadRequestException('Make sure that the photo is an image');
     }
-    return this.photosService.update(id, newPhotoFile);
+    return this.photosService.update(user.id_user, id_photo, newPhotoFile);
   }
 
-  @Delete(':id')
-  remove(@Param('id', ParseUUIDPipe) id: string) {
-    return this.photosService.remove(id);
+  @Delete()
+  @Auth()
+  remove(@Body('id_photo', ParseUUIDPipe) id_photo: string, @GetUser() user: User) {
+    return this.photosService.remove(user.id_user, id_photo);
   }
 }

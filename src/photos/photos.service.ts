@@ -1,6 +1,5 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { CreatePhotoDto } from './dto/create-photo.dto';
-import { UpdatePhotoDto } from './dto/update-photo.dto';
 import { Repository } from 'typeorm';
 import { Photo } from './entities/photo.entity';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -50,8 +49,15 @@ export class PhotosService {
     } else throw new BadRequestException('There is already a photo in this position');
   }
 
-  getStaticPhoto(photoName: string) {
+  async getStaticPhoto(photoName: string, id_user: string) {
     const path = join(__dirname, '../../static/photos', photoName);
+    const id_photo = photoName.split('.')[0];
+
+    try {
+      await this.photoRepository.findOneBy({ id_user, id_photo });
+    } catch (error) {
+      throw new BadRequestException(`The user ${id_user} has no photo with name ${photoName}`);
+    }
 
     if (!existsSync(path)) {
       throw new BadRequestException(`No product found with image ${photoName}`);
@@ -70,12 +76,13 @@ export class PhotosService {
     return userPhotos;
   }
 
-  async update(id_photo: string, newPhotoFile: Express.Multer.File) {
-    const existingPhoto = await this.photoRepository.findOneBy({
-      id_photo,
-    });
+  async update(id_user: string, id_photo: string, newPhotoFile: Express.Multer.File) {
+    const userPhotos = await this.findUserPhotos(id_user);
 
-    if (existingPhoto) {
+    console.log(userPhotos);
+    const existingPhotoInUser = userPhotos.some((photo) => photo.photos_id_photo === id_photo);
+
+    if (existingPhotoInUser) {
       const newFileExtension = newPhotoFile.mimetype.split('/')[1];
       const newFilename = `${id_photo}.${newFileExtension}`;
 
@@ -101,16 +108,15 @@ export class PhotosService {
         throw new InternalServerErrorException(error);
       }
     } else {
-      throw new BadRequestException('There is not a photo in this position that can be updated');
+      throw new BadRequestException('This user has not a photo with this id to be updated');
     }
   }
 
-  async remove(id_photo: string) {
-    const existingPhoto = await this.photoRepository.findOneBy({
-      id_photo,
-    });
+  async remove(id_user: string, id_photo: string) {
+    const userPhotos = await this.findUserPhotos(id_user);
 
-    if (existingPhoto) {
+    const existingPhotoInUser = userPhotos.some((photo) => photo.photos_id_photo === id_photo);
+    if (existingPhotoInUser) {
       const staticPath = join(__dirname, '../../static/photos');
 
       try {
@@ -123,7 +129,7 @@ export class PhotosService {
         throw new InternalServerErrorException(error);
       }
     } else {
-      throw new BadRequestException('There is not a photo with this id that can be removed');
+      throw new BadRequestException('This user has not a photo with this id that can be removed');
     }
   }
 }
