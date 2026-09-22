@@ -9,6 +9,7 @@ import {
 import { Product } from '../../products/entities';
 import { Photo } from '../../photos/entities/photo.entity';
 import { Interest } from '../../interests/entities/interest.entity';
+import { ConversationRequest } from '../../conversation-requests/entities/conversation-request.entity';
 
 @Entity('users')
 export class User {
@@ -49,6 +50,12 @@ export class User {
 
   @OneToMany(() => Interest, (interest) => interest.user)
   interest: Interest[];
+
+  @OneToMany(() => ConversationRequest, (request) => request.sender)
+  sentRequests: ConversationRequest[];
+
+  @OneToMany(() => ConversationRequest, (request) => request.receiver)
+  receivedRequests: ConversationRequest[];
 
   @BeforeInsert()
   checkFieldsBeforeInsert() {

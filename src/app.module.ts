@@ -10,10 +10,13 @@ import { MessagesWsModule } from './messages-ws/messages-ws.module';
 import { PhotosModule } from './photos/photos.module';
 import { InterestsModule } from './interests/interests.module';
 import { ConversationRequestsModule } from './conversation-requests/conversation-requests.module';
+import { EventEmitterModule } from '@nestjs/event-emitter';
+import { ConversationsModule } from './conversations/conversations.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot(),
+    EventEmitterModule.forRoot(),
     TypeOrmModule.forRoot({
       type: 'postgres',
       host: process.env.DB_HOST,
@@ -33,6 +36,7 @@ import { ConversationRequestsModule } from './conversation-requests/conversation
     PhotosModule,
     InterestsModule,
     ConversationRequestsModule,
+    ConversationsModule,
   ],
 })
 export class AppModule {}

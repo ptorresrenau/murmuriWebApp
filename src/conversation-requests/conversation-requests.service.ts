@@ -4,6 +4,7 @@ import { MoreThan, Repository } from 'typeorm';
 import { ConversationRequest } from './entities/conversation-request.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from '../auth/entities/user.entity';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class ConversationRequestsService {
@@ -13,6 +14,8 @@ export class ConversationRequestsService {
 
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+
+    private readonly eventEmitter: EventEmitter2,
   ) {}
   async create(id_user: string, createConversationRequestDto: CreateConversationRequestDto) {
     const { idUserReceiver, reqMessage } = createConversationRequestDto;
@@ -34,11 +37,7 @@ export class ConversationRequestsService {
         expiresAt: MoreThan(actualDate),
       },
     });
-    console.log(existingConversationRequest);
-    // const resultat = await elTeuRepository.findOne({
-    // where: {
-    //     fecha: LessThan(dataLimit)
-    // }
+
     if (existingConversationRequest) {
       throw new BadRequestException(
         `This user has already an active conversation request towards user ${idUserReceiver}`,
@@ -51,18 +50,25 @@ export class ConversationRequestsService {
       reqMessage,
     });
     await this.conversationRequestRepository.save(newConversationRequest);
+
+    //ADEMÁS COMPROBAMOS QUE NO HAYA UN REQUEST DEL OTRO USUARIO A ESTE, EN CUYO CASO EMITIMOS EVENTO MATCH
+    const isMatch = await this.conversationRequestRepository.find({
+      where: {
+        idUserReceiver: id_user,
+        idUserSender: idUserReceiver,
+        expiresAt: MoreThan(actualDate),
+      },
+    });
+
+    if (isMatch) this.eventEmitter.emit('isMatch', { id_user, idUserReceiver });
     return newConversationRequest;
   }
 
-  findAll() {
-    return `This action returns all conversationRequests`;
+  async findAll(id_user: string) {
+    return await this.conversationRequestRepository.findBy({ idUserSender: id_user });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} conversationRequest`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} conversationRequest`;
-  }
+  // remove(id: number) {
+  //   return `This action removes a #${id} conversationRequest`;
+  // }
 }

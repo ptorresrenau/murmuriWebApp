@@ -19,17 +19,13 @@ export class ConversationRequestsController {
   }
 
   @Get()
-  findAll() {
-    return this.conversationRequestsService.findAll();
+  @Auth()
+  findAll(@GetUser() user: User) {
+    return this.conversationRequestsService.findAll(user.id_user);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.conversationRequestsService.findOne(+id);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.conversationRequestsService.remove(+id);
-  }
+  //   @Delete(':id')
+  //   remove(@Param('id') id: string) {
+  //     return this.conversationRequestsService.remove(+id);
+  //   }
 }

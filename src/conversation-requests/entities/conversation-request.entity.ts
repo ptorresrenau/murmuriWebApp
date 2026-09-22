@@ -1,4 +1,14 @@
-import { BeforeInsert, Check, Column, CreateDateColumn, Entity, PrimaryColumn } from 'typeorm';
+import {
+  BeforeInsert,
+  Check,
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryColumn,
+} from 'typeorm';
+import { User } from '../../auth/entities/user.entity';
 
 @Entity({ name: 'conversation_requests' })
 @Check(`"idUserSender" != "idUserReceiver"`)
@@ -17,6 +27,14 @@ export class ConversationRequest {
 
   @Column('text')
   reqMessage: string;
+
+  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'idUserSender' })
+  sender: User;
+
+  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'idUserReceiver' })
+  receiver: User;
 
   @BeforeInsert()
   addExpirationDate() {
