@@ -1,0 +1,32 @@
+import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { MessagesService } from './messages.service';
+import { CreateMessageDto } from './dto/create-message.dto';
+import { Auth } from '../auth/decorators/auth.decorator';
+import { GetUser } from '../common/decorators/get-user.decorator';
+import { User } from '../auth/entities/user.entity';
+
+@Controller('messages')
+export class MessagesController {
+  constructor(private readonly messagesService: MessagesService) {}
+
+  @Post()
+  @Auth()
+  create(@Body() createMessageDto: CreateMessageDto, @GetUser() user: User) {
+    return this.messagesService.create(user.id_user, createMessageDto);
+  }
+
+  @Get()
+  findAll() {
+    return this.messagesService.findAll();
+  }
+
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.messagesService.findOne(+id);
+  }
+
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.messagesService.remove(+id);
+  }
+}

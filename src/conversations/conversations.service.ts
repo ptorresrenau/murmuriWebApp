@@ -17,13 +17,9 @@ export class ConversationsService {
     });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} conversation`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} conversation`;
-  }
+  // remove(id: number) {
+  //   return `This action removes a #${id} conversation`;
+  // }
 
   @OnEvent('isMatch')
   async handleMatch(payload: { id_user: string; idUserReceiver: string }) {

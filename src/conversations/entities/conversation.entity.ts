@@ -4,10 +4,12 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
   Unique,
 } from 'typeorm';
 import { User } from '../../auth/entities/user.entity';
+import { Message } from '../../messages/entities/message.entity';
 
 @Entity({ name: 'conversations' })
 @Unique(['idUserMin', 'idUserMax'])

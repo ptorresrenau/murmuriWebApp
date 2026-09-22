@@ -19,8 +19,8 @@ export class ConversationsController {
     return this.conversationsService.findAll(user.id_user);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.conversationsService.remove(+id);
-  }
+  // @Delete(':id')
+  // remove(@Param('id') id: string) {
+  //   return this.conversationsService.remove(+id);
+  // }
 }

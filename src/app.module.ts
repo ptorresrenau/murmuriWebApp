@@ -12,6 +12,7 @@ import { InterestsModule } from './interests/interests.module';
 import { ConversationRequestsModule } from './conversation-requests/conversation-requests.module';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ConversationsModule } from './conversations/conversations.module';
+import { MessagesModule } from './messages/messages.module';
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { ConversationsModule } from './conversations/conversations.module';
     InterestsModule,
     ConversationRequestsModule,
     ConversationsModule,
+    MessagesModule,
   ],
 })
 export class AppModule {}
