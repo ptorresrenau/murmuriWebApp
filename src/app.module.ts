@@ -9,6 +9,7 @@ import { AuthModule } from './auth/auth.module';
 import { MessagesWsModule } from './messages-ws/messages-ws.module';
 import { PhotosModule } from './photos/photos.module';
 import { InterestsModule } from './interests/interests.module';
+import { ConversationRequestsModule } from './conversation-requests/conversation-requests.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { InterestsModule } from './interests/interests.module';
     MessagesWsModule,
     PhotosModule,
     InterestsModule,
+    ConversationRequestsModule,
   ],
 })
 export class AppModule {}
