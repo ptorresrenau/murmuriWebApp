@@ -7,6 +7,9 @@ postgres/
 
 .env
 
+/src/static/photos/*
+!/src/static/photos/.gitkeep
+
 # Logs
 logs
 *.log

@@ -15,18 +15,12 @@ export class MessagesController {
     return this.messagesService.create(user.id_user, createMessageDto);
   }
 
-  @Get()
-  findAll() {
-    return this.messagesService.findAll();
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.messagesService.findOne(+id);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.messagesService.remove(+id);
+  @Get(':idConversation')
+  @Auth()
+  findAllConversationMessages(
+    @Param('idConversation') idConversation: string,
+    @GetUser() user: User,
+  ) {
+    return this.messagesService.findAllConversationMessages(user.id_user, idConversation);
   }
 }

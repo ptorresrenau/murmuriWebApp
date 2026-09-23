@@ -35,15 +35,16 @@ export class MessagesService {
     } else throw new BadRequestException('This conversation does not exist');
   }
 
-  findAll() {
-    return `This action returns all messages`;
-  }
+  async findAllConversationMessages(idUser: string, idConversation: string) {
+    const existingConversation = await this.conversationsRepository.findOneBy({ idConversation });
 
-  findOne(id: number) {
-    return `This action returns a #${id} message`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} message`;
+    if (
+      existingConversation &&
+      existingConversation.expiresAt > new Date() &&
+      (existingConversation.idUserMin === idUser || existingConversation.idUserMax === idUser)
+    ) {
+      const conversationMessages = await this.messagesRepository.findBy({ idConversation });
+      return conversationMessages;
+    } else throw new BadRequestException('This user has not any active conversation with this id');
   }
 }
