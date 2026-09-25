@@ -1,3 +1,4 @@
+import AppLayout from '@/AppLayout.vue';
 import ProjectsLayout from '@/modules/projects/layouts/ProjectsLayout.vue';
 import { createRouter, createWebHistory } from 'vue-router';
 
@@ -7,9 +8,14 @@ const router = createRouter({
     {
       path: '/',
       name: 'home',
-      redirect: { name: 'projects' },
-      component: ProjectsLayout,
+      redirect: { name: 'landing' },
+      component: AppLayout,
       children: [
+        {
+          path: 'landing',
+          name: 'landing',
+          component: () => import('@/modules/landing/views/LandingView.vue'),
+        },
         {
           path: 'projects',
           name: 'projects',
