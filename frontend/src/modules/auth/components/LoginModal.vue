@@ -3,7 +3,7 @@
     <div class="modal-box flex flex-col items-center">
       <h3 class="text-lg font-bold">Log In</h3>
       <div class="modal-action flex flex-col mt-5">
-        <form method="dialog" @submit.prevent="submitValues">
+        <form method="dialog" @submit.prevent="onLogin">
           <button
             @click="$emit('close')"
             type="button"
@@ -21,7 +21,7 @@
 
           <input
             ref="pwdInputRef"
-            type="text"
+            type="password"
             placeholder="Contraseña"
             class="input input-bordered input-primary w-full flex-1"
             v-model="pwdInputValue"
@@ -32,6 +32,17 @@
           </div>
         </form>
       </div>
+
+      <div class="mt-6 text-blue-500 hover:text-blue-100 text-center">
+        <button
+          @click="
+            $emit('switchToRegister');
+            $emit('close');
+          "
+        >
+          Regístrate aquí
+        </button>
+      </div>
     </div>
   </dialog>
 
@@ -39,6 +50,8 @@
 </template>
 <script lang="ts" setup>
 import { ref } from 'vue';
+import { useAuthStore } from '../store/auth.store';
+import { useToast } from 'vue-toastification';
 
 interface Props {
   open: boolean;
@@ -49,14 +62,39 @@ const props = defineProps<Props>();
 const emits = defineEmits<{
   close: [void];
   values: [{ mail: string; pwd: string }];
+  switchToRegister: [void];
 }>();
+
+const authStore = useAuthStore();
+const toast = useToast();
 
 const mailInputValue = ref('');
 const pwdInputValue = ref('');
 const mailInputRef = ref<HTMLInputElement | null>(null);
 const pwdInputRef = ref<HTMLInputElement | null>(null);
 
-const submitValues = () => {
+// const submitValues = () => {
+//   if (!mailInputValue.value) {
+//     //foco en el elemento
+//     mailInputRef.value?.focus();
+//     return;
+//   }
+
+//   if (!pwdInputValue.value) {
+//     pwdInputRef.value?.focus();
+//     return;
+//   }
+//   emits('values', {
+//     mail: mailInputValue.value.trim(),
+//     pwd: pwdInputValue.value.trim(),
+//   });
+//   emits('close');
+
+//   mailInputValue.value = '';
+//   pwdInputValue.value = '';
+// };
+
+const onLogin = async () => {
   if (!mailInputValue.value) {
     //foco en el elemento
     mailInputRef.value?.focus();
@@ -67,13 +105,13 @@ const submitValues = () => {
     pwdInputRef.value?.focus();
     return;
   }
-  emits('values', {
-    mail: mailInputValue.value.trim(),
-    pwd: pwdInputValue.value.trim(),
-  });
-  emits('close');
 
-  mailInputValue.value = '';
-  pwdInputValue.value = '';
+  const ok = await authStore.login(mailInputValue.value, pwdInputValue.value);
+
+  if (ok) {
+    emits('close');
+  } else {
+    toast.error('Mail or pwd are incorrect');
+  }
 };
 </script>

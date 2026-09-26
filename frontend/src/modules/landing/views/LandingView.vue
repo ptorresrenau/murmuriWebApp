@@ -2,11 +2,21 @@
   <div
     class="min-h-screen bg-cover bg-center bg-[url('@/assets/blue-background.jpg')] flex flex-col items-center justify-center"
   >
-    <MailButton @click="modalOpen = true" class="fixed top-10 right-10"> Holi </MailButton>
+    <MailButton @click="loginModalOpen = true" class="fixed top-10 right-10"> Holi </MailButton>
     <HeroSection />
     <SearchInput />
 
-    <LoginModal :open="modalOpen" title="Nuevo proyecto" @close="modalOpen = false" />
+    <LoginModal
+      :open="loginModalOpen"
+      @close="loginModalOpen = false"
+      @switchToRegister="registerModalOpen = true"
+    />
+
+    <RegisterModal
+      :open="registerModalOpen"
+      @close="registerModalOpen = false"
+      @switchToLogin="loginModalOpen = true"
+    />
   </div>
 </template>
 <script setup lang="ts">
@@ -16,6 +26,16 @@ import SearchInput from '@/modules/common/components/SearchInput.vue';
 
 import { ref } from 'vue';
 import LoginModal from '@/modules/auth/components/LoginModal.vue';
+//import { getPublicProfileAction } from '@/modules/auth/actions/get-public-profile.action.ts';
+//import { useQuery } from '@tanstack/vue-query';
+import RegisterModal from '@/modules/auth/components/RegisterModal.vue';
+//import type { PublicProfile } from '@/modules/auth/interfaces/public-profile.interface.ts';
 
-const modalOpen = ref(false);
+const loginModalOpen = ref(false);
+const registerModalOpen = ref(false);
+
+// const { data: publicProfile } = useQuery({
+//   queryKey: ['publicProfile', { id: 2 }],
+//   queryFn: () => getPublicProfileAction('c1e8e81c-1937-480b-a0b6-5c3d58a080cb'),
+// });
 </script>
