@@ -2,7 +2,21 @@
   <div
     class="min-h-screen bg-cover bg-center bg-[url('@/assets/blue-background.jpg')] flex flex-col items-center justify-center"
   >
-    <MailButton @click="loginModalOpen = true" class="fixed top-10 right-10"> Holi </MailButton>
+    <MailButton
+      v-if="!authStore.isAuthenticated"
+      @click="loginModalOpen = true"
+      class="fixed top-10 right-10"
+    >
+      Holi
+    </MailButton>
+
+    <MailButton
+      v-if="authStore.isAuthenticated"
+      @click="authStore.logout"
+      class="fixed top-10 right-10"
+    >
+      Adios
+    </MailButton>
     <HeroSection />
     <SearchInput />
 
@@ -29,8 +43,10 @@ import LoginModal from '@/modules/auth/components/LoginModal.vue';
 //import { getPublicProfileAction } from '@/modules/auth/actions/get-public-profile.action.ts';
 //import { useQuery } from '@tanstack/vue-query';
 import RegisterModal from '@/modules/auth/components/RegisterModal.vue';
+import { useAuthStore } from '@/modules/auth/store/auth.store.ts';
 //import type { PublicProfile } from '@/modules/auth/interfaces/public-profile.interface.ts';
 
+const authStore = useAuthStore();
 const loginModalOpen = ref(false);
 const registerModalOpen = ref(false);
 

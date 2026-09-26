@@ -1,4 +1,5 @@
 import AppLayout from '@/AppLayout.vue';
+import isNotAuthenticatedGuard from '@/modules/auth/guards/is-not-authenticated.guard';
 import ProjectsLayout from '@/modules/projects/layouts/ProjectsLayout.vue';
 import { createRouter, createWebHistory } from 'vue-router';
 
@@ -19,6 +20,7 @@ const router = createRouter({
         {
           path: 'projects',
           name: 'projects',
+          beforeEnter: [isNotAuthenticatedGuard],
           component: () => import('@/modules/projects/views/ProjectsView.vue'),
         },
         {

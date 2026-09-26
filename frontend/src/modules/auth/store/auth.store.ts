@@ -4,6 +4,7 @@ import { AuthStatus } from '../interfaces/auth-status.enum';
 import { loginAction } from '../actions/login.action';
 import { useLocalStorage } from '@vueuse/core';
 import { registerAction } from '../actions/register.action';
+import { checkAuthAction } from '../actions/check-auth.action';
 
 export const useAuthStore = defineStore('auth', () => {
   const authStatus = ref(AuthStatus.Checking);
@@ -48,6 +49,23 @@ export const useAuthStore = defineStore('auth', () => {
     }
   };
 
+  const checkAuthStatus = async (): Promise<boolean> => {
+    try {
+      const statusResp = await checkAuthAction();
+      if (!statusResp.ok) {
+        logout();
+        return false;
+      }
+      idUser.value = statusResp.idUser;
+      token.value = statusResp.token;
+      authStatus.value = AuthStatus.Authenticated;
+      return true;
+    } catch (error) {
+      logout();
+      return false;
+    }
+  };
+
   return {
     idUser,
     token,
@@ -59,6 +77,8 @@ export const useAuthStore = defineStore('auth', () => {
 
     //Actions
     login,
+    logout,
     register,
+    checkAuthStatus,
   };
 });
