@@ -1,2 +1,72 @@
 @import 'tailwindcss';
-@plugin "daisyui";
+
+@font-face {
+  font-family: 'Flux';
+  src:
+    url('./fonts/flux/FluxVF.woff2') format('woff2'),
+    url('./fonts/flux/FluxVF.woff') format('woff'),
+    url('./fonts/flux/FluxVF.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-flux: 'Flux', sans-serif;
+}
+
+@plugin "daisyui" {
+  themes: y2k --default;
+}
+
+@plugin "daisyui/theme" {
+  name: 'y2k';
+  default: true;
+  color-scheme: light;
+
+  /* Fondos */
+  --color-base-100: #fff7fc;
+  --color-base-200: #ffeaf7;
+  --color-base-300: #ffd5ed;
+  --color-base-content: #35134d;
+
+  /* Rosa */
+  --color-primary: #ff4fa3;
+  --color-primary-content: #ffffff;
+
+  /* Azul */
+  --color-secondary: #55c7ff;
+  --color-secondary-content: #08243a;
+
+  /* Lila */
+  --color-accent: #b875ff;
+  --color-accent-content: #ffffff;
+
+  /* Texto oscuro */
+  --color-neutral: #35134d;
+  --color-neutral-content: #ffffff;
+
+  /* Estados */
+  --color-info: #55c7ff;
+  --color-info-content: #08243a;
+
+  --color-success: #65e6a5;
+  --color-success-content: #123c29;
+
+  --color-warning: #ffd34e;
+  --color-warning-content: #4a3500;
+
+  --color-error: #ff5c7c;
+  --color-error-content: #ffffff;
+
+  /* Bordes / formas */
+  --radius-selector: 1rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1rem;
+
+  --border: 2px;
+
+  /* Un poquito de "web de los 2000" */
+  --depth: 1;
+  --noise: 0;
+}

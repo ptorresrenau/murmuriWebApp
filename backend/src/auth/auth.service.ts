@@ -12,7 +12,7 @@ import * as bcrypt from 'bcrypt';
 import { CreateUserDto, LoginUserDto } from './dto';
 import { JwtPayload } from './interfaces/jwt-payload.interface';
 import { JwtService } from '@nestjs/jwt';
-import { PublicProfileResponse } from './interfaces/public-profile-response.interface';
+import { PublicProfile } from '@murmuriWebApp/shared/src/interfaces/public-profile.interface';
 import { Interest } from '../interests/entities/interest.entity';
 import { Photo } from '../photos/entities/photo.entity';
 
@@ -75,7 +75,7 @@ export class AuthService {
     };
   }
 
-  async getPublicProfile(id_user: string): Promise<PublicProfileResponse> {
+  async getPublicProfile(id_user: string): Promise<PublicProfile> {
     // const publicUserData = await this.userRepository
     //   .createQueryBuilder('users')
     //   .select(['users.id_user', 'users.fullName', 'users.audio'])

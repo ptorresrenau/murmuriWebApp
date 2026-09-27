@@ -12,8 +12,37 @@
         <path d="m21 21-4.3-4.3"></path>
       </g>
     </svg>
-    <input type="search" class="grow" placeholder="Search" />
+    <input
+      v-model="searchValue"
+      @keydown.enter="sendSearchValue"
+      type="search"
+      class="grow"
+      :placeholder="props.placeholder"
+    />
   </label>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { ref } from 'vue';
+interface Props {
+  placeholder: string;
+}
+const props = withDefaults(defineProps<Props>(), {
+  placeholder: 'Introducir término de búsqueda',
+});
+
+const emits = defineEmits<{
+  search: [query: string];
+}>();
+
+const searchValue = ref('');
+
+const sendSearchValue = () => {
+  if (!searchValue.value || searchValue.value.length < 10) {
+    return;
+  }
+
+  emits('search', searchValue.value);
+  searchValue.value = '';
+};
+</script>

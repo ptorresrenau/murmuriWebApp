@@ -18,6 +18,12 @@ const router = createRouter({
           component: () => import('@/modules/landing/views/LandingView.vue'),
         },
         {
+          path: 'profile/:id',
+          props: true,
+          name: 'public-profile',
+          component: () => import('@/modules/profile/views/PublicProfileView.vue'),
+        },
+        {
           path: 'projects',
           name: 'projects',
           beforeEnter: [isNotAuthenticatedGuard],

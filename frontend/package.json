@@ -15,6 +15,7 @@
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
+    "@murmuriWebApp/shared": "file:../shared",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/vue-query": "^5.103.2",
     "@tanstack/vue-query-devtools": "^6.2.4",

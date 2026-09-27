@@ -1,7 +1,15 @@
 <template>
-  <div
-    class="min-h-screen bg-cover bg-center bg-[url('@/assets/blue-background.jpg')] flex flex-col items-center justify-center"
-  >
+  <div class="min-h-screen flex flex-col items-center justify-center">
+    <video
+      autoplay
+      muted
+      loop
+      playsinline
+      class="absolute inset-0 w-full h-full object-cover -z-10"
+    >
+      <source src="@/assets/background-video.mp4" type="video/mp4" />
+    </video>
+
     <MailButton
       v-if="!authStore.isAuthenticated"
       @click="loginModalOpen = true"
@@ -18,7 +26,7 @@
       Adios
     </MailButton>
     <HeroSection />
-    <SearchInput />
+    <SearchInput placeholder="Buscar usuario por id" @search="onPublicProfileSearch" />
 
     <LoginModal
       :open="loginModalOpen"
@@ -44,14 +52,31 @@ import LoginModal from '@/modules/auth/components/LoginModal.vue';
 //import { useQuery } from '@tanstack/vue-query';
 import RegisterModal from '@/modules/auth/components/RegisterModal.vue';
 import { useAuthStore } from '@/modules/auth/store/auth.store.ts';
-//import type { PublicProfile } from '@/modules/auth/interfaces/public-profile.interface.ts';
+import { useToast } from 'vue-toastification';
+import type { PublicProfile } from '@/modules/profile/interfaces/public-profile.interface.ts';
+import { getPublicProfileAction } from '@/modules/profile/actions/get-public-profile.action.ts';
+import { useQueryClient } from '@tanstack/vue-query';
+import { useRouter } from 'vue-router';
 
 const authStore = useAuthStore();
+const toast = useToast();
+const router = useRouter();
+const queryClient = useQueryClient();
+
 const loginModalOpen = ref(false);
 const registerModalOpen = ref(false);
 
-// const { data: publicProfile } = useQuery({
-//   queryKey: ['publicProfile', { id: 2 }],
-//   queryFn: () => getPublicProfileAction('c1e8e81c-1937-480b-a0b6-5c3d58a080cb'),
-// });
+const onPublicProfileSearch = async (idUser: string) => {
+  if (!idUser) return toast.error('Usuario vacío');
+  try {
+    await queryClient.query<PublicProfile>({
+      queryKey: ['publicProfile', idUser],
+      queryFn: () => getPublicProfileAction(idUser),
+      staleTime: 1000 * 60 * 5,
+    });
+    router.push(`/profile/${idUser}`);
+  } catch {
+    toast.error('Este usuario no existe');
+  }
+};
 </script>
