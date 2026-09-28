@@ -18,7 +18,7 @@ const router = createRouter({
           component: () => import('@/modules/landing/views/LandingView.vue'),
         },
         {
-          path: 'profile/:id',
+          path: 'profile/:idUser',
           props: true,
           name: 'public-profile',
           component: () => import('@/modules/profile/views/PublicProfileView.vue'),

@@ -11,6 +11,7 @@ import {
   BadRequestException,
   ParseUUIDPipe,
   Res,
+  StreamableFile,
 } from '@nestjs/common';
 import { PhotosService } from './photos.service';
 import { CreatePhotoDto } from './dto/create-photo.dto';
@@ -21,6 +22,7 @@ import type { Response } from 'express';
 import { Auth } from '../auth/decorators/auth.decorator';
 import { GetUser } from '../common/decorators/get-user.decorator';
 import { User } from '../auth/entities/user.entity';
+import { createReadStream } from 'node:fs';
 
 @Controller('photos')
 export class PhotosController {
@@ -52,13 +54,11 @@ export class PhotosController {
   }
 
   @Get(':photo_name')
-  @Auth()
-  async findOnePhoto(
-    @Res() res: Response,
-    @Param('photo_name') photoName: string,
-    @GetUser() user: User,
-  ) {
-    res.sendFile(await this.photosService.getStaticPhoto(photoName, user.id_user));
+  //@Auth()
+  async findOnePhoto(@Param('photo_name') photoName: string) {
+    const { path, mimeType } = await this.photosService.getStaticPhoto(photoName);
+
+    return new StreamableFile(createReadStream(path), { type: mimeType });
   }
 
   @Patch()

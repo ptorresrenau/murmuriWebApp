@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreatePhotoDto } from './dto/create-photo.dto';
 import { Repository } from 'typeorm';
 import { Photo } from './entities/photo.entity';
@@ -49,21 +54,16 @@ export class PhotosService {
     } else throw new BadRequestException('There is already a photo in this position');
   }
 
-  async getStaticPhoto(photoName: string, id_user: string) {
+  async getStaticPhoto(photoName: string) {
     const path = join(__dirname, '../../static/photos', photoName);
     const id_photo = photoName.split('.')[0];
 
-    try {
-      await this.photoRepository.findOneBy({ id_user, id_photo });
-    } catch (error) {
-      throw new BadRequestException(`The user ${id_user} has no photo with name ${photoName}`);
-    }
+    const photo = await this.photoRepository.findOneBy({ id_photo });
+    if (!photo) throw new NotFoundException(`The user has no photo ${photoName}`);
 
-    if (!existsSync(path)) {
-      throw new BadRequestException(`No product found with image ${photoName}`);
-    }
+    if (!existsSync(path)) throw new NotFoundException('Photo file not found');
 
-    return path;
+    return { path, mimeType: `image/${photoName.split('.')[1]}` };
   }
 
   async findUserPhotos(id_user: string) {
