@@ -1,7 +1,7 @@
 <template>
   <div class="min-h-screen flex flex-col items-center">
     <div class="relative w-full">
-      <ProfilePictureBanner :banner-pictures-src="profileBannerPictures" />
+      <ProfilePictureBanner :photos="profileBannerPictures" />
 
       <div class="absolute bottom-0 translate-x-1/4 translate-y-1/2 z-10">
         <div v-if="isLoading">Cargando...</div>
@@ -69,8 +69,8 @@ const {
 
 const profilePicture = computed(() => publicProfile.value?.photos[0]?.url);
 
-const profileBannerPictures = computed(() =>
-  publicProfile.value?.photos.slice(1).map((p) => p.url),
+const profileBannerPictures = computed(
+  () => publicProfile.value?.photos.filter((p) => p.position > 0) ?? [],
 );
 
 const requestModalOpen = ref(false);

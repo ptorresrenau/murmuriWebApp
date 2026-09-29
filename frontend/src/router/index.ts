@@ -1,4 +1,5 @@
 import AppLayout from '@/AppLayout.vue';
+import isAuthenticatedGuard from '@/modules/auth/guards/is-authenticated.guard';
 import isNotAuthenticatedGuard from '@/modules/auth/guards/is-not-authenticated.guard';
 import LandingView from '@/modules/landing/views/LandingView.vue';
 import ProjectsLayout from '@/modules/projects/layouts/ProjectsLayout.vue';
@@ -23,6 +24,12 @@ const router = createRouter({
           props: true,
           name: 'public-profile',
           component: () => import('@/modules/profile/views/PublicProfileView.vue'),
+        },
+        {
+          path: 'myProfile',
+          name: 'my-profile',
+          beforeEnter: [isAuthenticatedGuard],
+          component: () => import('@/modules/profile/views/MyProfileView.vue'),
         },
         {
           path: 'projects',

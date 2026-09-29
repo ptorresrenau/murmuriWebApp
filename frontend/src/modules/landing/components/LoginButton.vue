@@ -1,0 +1,11 @@
+<template>
+  <button class="btn bg-white text-black border-[#e5e5e5]">
+    <g stroke-linejoin="round" stroke-linecap="round" stroke-width="2" fill="none" stroke="black">
+      <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+    </g>
+    <slot />
+  </button>
+</template>
+
+<script setup lang="ts"></script>

@@ -10,22 +10,24 @@
       <source src="@/assets/background-video.mp4" type="video/mp4" />
     </video>
 
-    <MailButton
+    <LoginButton
       v-if="!authStore.isAuthenticated"
       @click="loginModalOpen = true"
       class="fixed top-10 right-10"
     >
-      Holi
-    </MailButton>
+      Log In
+    </LoginButton>
 
-    <MailButton
+    <UserMenu
       v-if="authStore.isAuthenticated"
-      @click="authStore.logout"
+      @logout="authStore.logout"
       class="fixed top-10 right-10"
     >
-      Adios
-    </MailButton>
+      Bienvenid@
+    </UserMenu>
+
     <HeroSection />
+
     <SearchInput placeholder="Buscar usuario por id" @search="onPublicProfileSearch" />
 
     <LoginModal
@@ -42,10 +44,9 @@
   </div>
 </template>
 <script setup lang="ts">
-import MailButton from '@/modules/common/components/MailButton.vue';
 import HeroSection from '../components/HeroSection.vue';
 import SearchInput from '@/modules/common/components/SearchInput.vue';
-
+import UserMenu from '../components/UserMenu.vue';
 import { ref } from 'vue';
 import LoginModal from '@/modules/auth/components/LoginModal.vue';
 //import { getPublicProfileAction } from '@/modules/auth/actions/get-public-profile.action.ts';
@@ -57,6 +58,7 @@ import type { PublicProfile } from '@/modules/profile/interfaces/public-profile.
 import { getPublicProfileAction } from '@/modules/profile/actions/get-public-profile.action.ts';
 import { useQueryClient } from '@tanstack/vue-query';
 import { useRouter } from 'vue-router';
+import LoginButton from '../components/LoginButton.vue';
 
 const authStore = useAuthStore();
 const toast = useToast();
