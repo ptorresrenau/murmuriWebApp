@@ -16,8 +16,6 @@ authStore.$subscribe(
       authStore.checkAuthStatus();
       return;
     }
-
-    console.log(state.authStatus);
   },
   {
     immediate: true,

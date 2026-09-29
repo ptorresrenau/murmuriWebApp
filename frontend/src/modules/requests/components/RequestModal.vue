@@ -1,7 +1,7 @@
 <template>
   <dialog class="modal" :open="props.open">
     <div class="modal-box flex flex-col items-center">
-      <h3 class="text-lg font-bold">Log In</h3>
+      <h3 class="text-lg font-bold">Enviar solicitud</h3>
       <div class="modal-action flex flex-col mt-5">
         <form method="dialog" @submit.prevent="onSendingRequest">
           <button
@@ -45,9 +45,11 @@
 import { ref } from 'vue';
 import { useAuthStore } from '@/modules/auth/store/auth.store';
 import { useToast } from 'vue-toastification';
+import { sendRequestAction } from '../actions/send-request.action';
 
 interface Props {
   open: boolean;
+  idUserReceiver: string;
 }
 
 const props = defineProps<Props>();
@@ -76,6 +78,18 @@ const onSendingRequest = async () => {
     emits('switchToLogin');
   }
 
+  try {
+    const resp = await sendRequestAction(props.idUserReceiver, requestMessageValue.value);
+
+    if (resp.ok) {
+      toast.success(resp.message);
+      emits('close');
+    } else {
+      toast.error(resp.message);
+    }
+  } catch (error) {
+    toast.error(error);
+  }
   //const ok = await authStore.login(mailInputValue.value, pwdInputValue.value);
 
   //   if (ok) {

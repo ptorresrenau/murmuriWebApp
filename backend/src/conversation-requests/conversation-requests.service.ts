@@ -60,7 +60,7 @@ export class ConversationRequestsService {
       },
     });
 
-    if (isMatch) this.eventEmitter.emit('isMatch', { id_user, idUserReceiver });
+    if (isMatch.length > 0) this.eventEmitter.emit('isMatch', { id_user, idUserReceiver });
     return newConversationRequest;
   }
 

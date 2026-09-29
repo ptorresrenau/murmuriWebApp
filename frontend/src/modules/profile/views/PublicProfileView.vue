@@ -19,7 +19,24 @@
 
     <MailButton @click="requestModalOpen = true"> Enviar solicitud </MailButton>
 
-    <RequestModal :open="requestModalOpen" @close="requestModalOpen = false" />
+    <RequestModal
+      :open="requestModalOpen"
+      :id-user-receiver="idUser"
+      @close="requestModalOpen = false"
+      @switch-to-login="loginModalOpen = true"
+    />
+
+    <LoginModal
+      :open="loginModalOpen"
+      @close="loginModalOpen = false"
+      @switch-to-register="registerModalOpen = true"
+    />
+
+    <RegisterModal
+      :open="registerModalOpen"
+      @close="registerModalOpen = false"
+      @switch-to-login="loginModalOpen = true"
+    />
   </div>
 </template>
 
@@ -34,6 +51,8 @@ import ProfileInterestsCard from '../components/ProfileInterestsCard.vue';
 import ProfileNameCard from '../components/ProfileNameCard.vue';
 import MailButton from '@/modules/common/components/MailButton.vue';
 import RequestModal from '@/modules/requests/components/RequestModal.vue';
+import LoginModal from '@/modules/auth/components/LoginModal.vue';
+import RegisterModal from '@/modules/auth/components/RegisterModal.vue';
 
 const route = useRoute();
 const idUser = computed(() => route.params.idUser as string);
@@ -55,4 +74,6 @@ const profileBannerPictures = computed(() =>
 );
 
 const requestModalOpen = ref(false);
+const loginModalOpen = ref(false);
+const registerModalOpen = ref(false);
 </script>

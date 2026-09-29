@@ -1,5 +1,6 @@
 import AppLayout from '@/AppLayout.vue';
 import isNotAuthenticatedGuard from '@/modules/auth/guards/is-not-authenticated.guard';
+import LandingView from '@/modules/landing/views/LandingView.vue';
 import ProjectsLayout from '@/modules/projects/layouts/ProjectsLayout.vue';
 import { createRouter, createWebHistory } from 'vue-router';
 
@@ -34,6 +35,11 @@ const router = createRouter({
           props: true,
           name: 'project',
           component: () => import('@/modules/projects/views/ProjectView.vue'),
+        },
+        {
+          path: '/:pathMatch(.*)*',
+          name: 'not-found',
+          component: () => import('@/modules/landing/views/LandingView.vue'),
         },
       ],
     },
