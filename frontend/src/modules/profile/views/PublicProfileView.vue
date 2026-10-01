@@ -67,7 +67,9 @@ const {
   enabled: () => !!idUser.value,
 });
 
-const profilePicture = computed(() => publicProfile.value?.photos[0]?.url);
+const profilePicture = computed(
+  () => publicProfile.value?.photos.find((p) => p.position === 0)?.url,
+);
 
 const profileBannerPictures = computed(
   () => publicProfile.value?.photos.filter((p) => p.position > 0) ?? [],

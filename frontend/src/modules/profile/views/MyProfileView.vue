@@ -28,7 +28,11 @@
           :profile-full-name="myProfile?.fullName ?? 'Unknown'"
           @save="updateFullName"
         />
-        <ProfileInterestsCard :profile-interests="myProfile?.interests ?? []" />
+        <ProfileInterestsCard
+          editable
+          :profile-interests="myProfile?.interests ?? []"
+          @save="saveInterests"
+        />
       </div>
     </div>
 
@@ -76,6 +80,7 @@ const {
   positionToEdit,
   onFileSelected,
   updateFullName,
+  saveInterests,
 } = useMyProfile(authStore.idUser);
 
 const loginModalOpen = ref(false);

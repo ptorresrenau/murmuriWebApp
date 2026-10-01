@@ -5,6 +5,8 @@ import { upsertPhotosAction } from '../actions/upsert-photos-action.ts';
 import { useToast } from 'vue-toastification';
 import { useRouter } from 'vue-router';
 import { updateFullNameAction } from '../actions/update-fullname.action.ts';
+import { addInterestAction } from '../actions/add-interest.action.ts';
+import { removeInterestAction } from '../actions/remove-interest.action.ts';
 
 export function useMyProfile(idUser: string) {
   const queryClient = useQueryClient();
@@ -69,6 +71,23 @@ export function useMyProfile(idUser: string) {
     upsertPhoto({ file, position: positionToEdit.value });
   };
 
+  const saveInterests = async (newInterests: string[]) => {
+    const currentInterests = myProfile.value?.interests ?? [];
+
+    const added = newInterests.filter((i) => !currentInterests.includes(i));
+    const removed = currentInterests.filter((i) => !newInterests.includes(i));
+
+    // Ahora llamas a tus acciones ya existentes
+    for (const interest of added) {
+      await addInterestAction(interest);
+    }
+    for (const interest of removed) {
+      await removeInterestAction(interest);
+    }
+
+    // Refrescas la query para asegurar consistencia
+    queryClient.invalidateQueries({ queryKey: ['myProfile', idUser] });
+  };
   return {
     myProfile,
     isLoading,
@@ -79,5 +98,6 @@ export function useMyProfile(idUser: string) {
     onFileSelected,
     upsertPhoto,
     updateFullName,
+    saveInterests,
   };
 }
