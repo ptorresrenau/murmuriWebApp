@@ -70,14 +70,14 @@ export class PhotosController {
     }),
   )
   update(
-    @Body('id_photo', ParseUUIDPipe) id_photo: string,
+    @Body('position') position: number,
     @UploadedFile() newPhotoFile: Express.Multer.File,
     @GetUser() user: User,
   ) {
     if (!newPhotoFile) {
       throw new BadRequestException('Make sure that the photo is an image');
     }
-    return this.photosService.update(user.id_user, id_photo, newPhotoFile);
+    return this.photosService.update(user.id_user, position, newPhotoFile);
   }
 
   @Delete()

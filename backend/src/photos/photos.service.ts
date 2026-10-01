@@ -76,13 +76,11 @@ export class PhotosService {
     return userPhotos;
   }
 
-  async update(id_user: string, id_photo: string, newPhotoFile: Express.Multer.File) {
-    const userPhotos = await this.findUserPhotos(id_user);
-
-    console.log(userPhotos);
-    const existingPhotoInUser = userPhotos.some((photo) => photo.photos_id_photo === id_photo);
+  async update(id_user: string, position: number, newPhotoFile: Express.Multer.File) {
+    const existingPhotoInUser = await this.photoRepository.findOneBy({ id_user, position });
 
     if (existingPhotoInUser) {
+      const id_photo = existingPhotoInUser.id_photo;
       const newFileExtension = newPhotoFile.mimetype.split('/')[1];
       const newFilename = `${id_photo}.${newFileExtension}`;
 
@@ -108,7 +106,7 @@ export class PhotosService {
         throw new InternalServerErrorException(error);
       }
     } else {
-      throw new BadRequestException('This user has not a photo with this id to be updated');
+      this.create(id_user, { position }, newPhotoFile);
     }
   }
 
