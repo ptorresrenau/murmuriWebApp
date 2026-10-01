@@ -23,7 +23,11 @@
       </div>
 
       <div class="absolute bottom-0 translate-x-10/9 translate-y-2/2 z-10 flex flex-col gap-2">
-        <ProfileNameCard :profile-full-name="myProfile?.fullName ?? 'Unknown'" />
+        <ProfileNameCard
+          editable
+          :profile-full-name="myProfile?.fullName ?? 'Unknown'"
+          @save="updateFullName"
+        />
         <ProfileInterestsCard :profile-interests="myProfile?.interests ?? []" />
       </div>
     </div>
@@ -48,9 +52,7 @@
 
 <script setup lang="ts">
 import ProfilePictureMedallion from '../components/ProfilePictureMedallion.vue';
-import { computed, ref } from 'vue';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
-import { getPublicProfileAction } from '../actions/get-public-profile.action.ts';
+import { ref } from 'vue';
 import ProfilePictureBanner from '../components/ProfilePictureBanner.vue';
 import ProfileInterestsCard from '../components/ProfileInterestsCard.vue';
 import ProfileNameCard from '../components/ProfileNameCard.vue';
@@ -58,71 +60,32 @@ import LoginModal from '@/modules/auth/components/LoginModal.vue';
 import RegisterModal from '@/modules/auth/components/RegisterModal.vue';
 import { useAuthStore } from '@/modules/auth/store/auth.store.ts';
 import MyProfileMenu from '../components/MyProfileMenu.vue';
-import { upsertPhotosAction } from '../actions/upsert-photos-action.ts';
-import { useToast } from 'vue-toastification';
-import { useRouter } from 'vue-router';
 
-const queryClient = useQueryClient();
+import { useRouter } from 'vue-router';
+import { useMyProfile } from '../composables/useMyProfile.ts';
+
 const router = useRouter();
 const authStore = useAuthStore();
-const toast = useToast();
-const idUser = computed(() => authStore.idUser);
-
-const photoVersion = ref(0); //PARA QUE NO CACHEÉ LAS URLS DE LAS FOTOS
 
 const {
-  data: myProfile,
+  myProfile,
   isLoading,
   isError,
-} = useQuery({
-  queryKey: ['myProfile', idUser],
-  queryFn: () => getPublicProfileAction(idUser.value),
-});
-
-const profilePicture = computed(() => {
-  const url = myProfile.value?.photos.find((p) => p.position === 0)?.url;
-  return url ? `${url}?t=${photoVersion.value}` : undefined;
-});
-
-const profileBannerPictures = computed(() =>
-  (myProfile.value?.photos.filter((p) => p.position > 0) ?? []).map((p) => ({
-    ...p,
-    url: `${p.url}?v=${photoVersion.value}`,
-  })),
-);
+  profilePicture,
+  profileBannerPictures,
+  positionToEdit,
+  onFileSelected,
+  updateFullName,
+} = useMyProfile(authStore.idUser);
 
 const loginModalOpen = ref(false);
 const registerModalOpen = ref(false);
 
 const fileInput = ref<HTMLInputElement | null>(null);
-const positionToEdit = ref<number | null>(null);
 
 const openFilePicker = (position: number) => {
   positionToEdit.value = position;
   fileInput.value?.click();
-};
-
-const { mutate: upsertPhoto } = useMutation({
-  mutationFn: ({ file, position }: { file: File; position: number }) =>
-    upsertPhotosAction(position, file),
-  onSuccess: () => {
-    queryClient.invalidateQueries({ queryKey: ['myProfile', idUser] });
-    photoVersion.value++;
-    positionToEdit.value = null;
-    toast.success('Foto actualizada correctamente');
-  },
-  onError: (error) => {
-    toast.error(error.message);
-  },
-});
-
-const onFileSelected = (event: Event) => {
-  if (positionToEdit.value === null) return;
-
-  const file = (event.target as HTMLInputElement).files?.[0];
-  if (!file) return;
-
-  upsertPhoto({ file, position: positionToEdit.value });
 };
 
 const onLogout = () => {

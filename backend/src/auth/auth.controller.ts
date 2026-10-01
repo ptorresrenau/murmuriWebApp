@@ -44,6 +44,11 @@ export class AuthController {
   }
 
   //TO DO: update User (solo nombre y audio)
+  @Post()
+  @Auth()
+  updateFullName(@GetUser() user: User, @Body('fullName') newFullName: string) {
+    return this.authService.updateFullName(user, newFullName);
+  }
 
   @Get('public/:id_user')
   getPublicProfile(@Param('id_user', ParseUUIDPipe) id_user: string) {

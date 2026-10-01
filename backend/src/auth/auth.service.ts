@@ -123,6 +123,23 @@ export class AuthService {
     };
   }
 
+  async updateFullName(user: User, newFullName: string) {
+    if (!newFullName || newFullName.length === 0) {
+      throw new BadRequestException('Name cannot be empty');
+    } //NO HAY DTO AÚN PORQ ESTO VA A CAMBIAR
+
+    const result = await this.userRepository.update(
+      { id_user: user.id_user },
+      { fullName: newFullName },
+    );
+
+    if (result.affected === 0) {
+      throw new NotFoundException(`User ${user.id_user} not found`);
+    }
+
+    return { fullName: newFullName };
+  }
+
   private getJwtToken(payload: JwtPayload) {
     const token = this.jwtService.sign(payload);
     return token;
