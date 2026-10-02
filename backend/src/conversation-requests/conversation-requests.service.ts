@@ -5,6 +5,8 @@ import { ConversationRequest } from './entities/conversation-request.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from '../auth/entities/user.entity';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { ConversationRequestInfo, UserReceiverInfo } from '@murmuriWebApp/shared/src/index';
+import { Photo } from '../photos/entities/photo.entity';
 
 @Injectable()
 export class ConversationRequestsService {
@@ -14,6 +16,9 @@ export class ConversationRequestsService {
 
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+
+    @InjectRepository(Photo)
+    private readonly photoRepository: Repository<Photo>,
 
     private readonly eventEmitter: EventEmitter2,
   ) {}
@@ -64,8 +69,32 @@ export class ConversationRequestsService {
     return newConversationRequest;
   }
 
-  async findAll(id_user: string) {
-    return await this.conversationRequestRepository.findBy({ idUserSender: id_user });
+  async findAll(id_user: string): Promise<ConversationRequestInfo[]> {
+    const existingRequests = await this.conversationRequestRepository.findBy({
+      idUserSender: id_user,
+    });
+
+    return Promise.all(
+      existingRequests.map(async (req) => {
+        const [user, photo] = await Promise.all([
+          this.userRepository.findOneBy({ id_user: req.idUserReceiver }),
+          this.photoRepository.findOne({
+            where: { id_user: req.idUserReceiver, position: 0 },
+          }),
+        ]);
+
+        return {
+          reqMessage: req.reqMessage,
+          sentAt: req.sentAt,
+          expiresAt: req.expiresAt,
+          userReceiver: {
+            idUserReceiver: req.idUserReceiver,
+            fullName: user?.fullName ?? 'Unknown',
+            photoUrl: photo?.url ?? null,
+          },
+        };
+      }),
+    );
   }
 
   // remove(id: number) {

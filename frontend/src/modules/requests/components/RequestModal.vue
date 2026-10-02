@@ -56,7 +56,6 @@ const props = defineProps<Props>();
 
 const emits = defineEmits<{
   close: [void];
-  values: [{ requestMessage: string }];
   switchToLogin: [void];
 }>();
 
@@ -90,12 +89,5 @@ const onSendingRequest = async () => {
   } catch (error) {
     toast.error(error);
   }
-  //const ok = await authStore.login(mailInputValue.value, pwdInputValue.value);
-
-  //   if (ok) {
-  //     emits('close');
-  //   } else {
-  //     toast.error('Mail or pwd are incorrect');
-  //   }
 };
 </script>

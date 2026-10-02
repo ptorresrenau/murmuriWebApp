@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-[50vh] w-full">
+  <div class="flex h-[30vh] w-full">
     <div v-for="pos in 3" :key="pos" class="relative group/photo w-1/3 h-full">
       <img
         :src="photos.find((p) => p.position === pos)?.url ?? placeholder"
