@@ -36,6 +36,8 @@
       </div>
     </div>
     <RequestList />
+
+    <ConversationList class="bg bg-amber-400" />
     <div class="w-full mt-16"></div>
 
     <MyProfileMenu @logout="onLogout" class="fixed top-10 right-10"> Mi perfil </MyProfileMenu>
@@ -68,6 +70,7 @@ import MyProfileMenu from '../components/MyProfileMenu.vue';
 import { useRouter } from 'vue-router';
 import { useMyProfile } from '../composables/useMyProfile.ts';
 import RequestList from '@/modules/requests/components/RequestList.vue';
+import ConversationList from '@/modules/conversations/components/ConversationList.vue';
 
 const router = useRouter();
 const authStore = useAuthStore();
