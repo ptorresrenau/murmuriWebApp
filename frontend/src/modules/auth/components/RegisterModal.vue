@@ -83,27 +83,6 @@ const mailInputRef = ref<HTMLInputElement | null>(null);
 const pwdInputRef = ref<HTMLInputElement | null>(null);
 const nameInputRef = ref<HTMLInputElement | null>(null);
 
-// const submitValues = () => {
-//   if (!mailInputValue.value) {
-//     //foco en el elemento
-//     mailInputRef.value?.focus();
-//     return;
-//   }
-
-//   if (!pwdInputValue.value) {
-//     pwdInputRef.value?.focus();
-//     return;
-//   }
-//   emits('values', {
-//     mail: mailInputValue.value.trim(),
-//     pwd: pwdInputValue.value.trim(),
-//   });
-//   emits('close');
-
-//   mailInputValue.value = '';
-//   pwdInputValue.value = '';
-// };
-
 const onRegister = async () => {
   if (!mailInputValue.value) {
     //foco en el elemento

@@ -17,6 +17,8 @@ export class MessagesService {
 
   async create(idUser: string, createMessageDto: CreateMessageDto) {
     const { idConversation, messageContent } = createMessageDto;
+
+    //TO DO: COMPROBAR QUE EL USUARIO SEA PARTICIPE
     const existingConversation = await this.conversationsRepository.findOneBy({ idConversation });
     console.log(existingConversation);
     if (existingConversation) {

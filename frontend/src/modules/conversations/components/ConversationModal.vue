@@ -1,0 +1,87 @@
+<template>
+  <dialog class="modal" :open="props.open">
+    <div class="modal-box w-11/12 max-w-3xl h-[80vh] flex flex-col">
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-semibold text-lg">Conversación</h3>
+        <button class="btn btn-sm btn-ghost btn-circle" @click="emit('close')">✕</button>
+      </div>
+
+      <!-- Mensajes -->
+      <div class="flex-1 overflow-y-auto flex flex-col gap-3 pr-1">
+        <div class="chat">
+          <div
+            v-for="msg in conversationsStore.allMessages[props.conversationId]"
+            :key="msg.idMessage"
+            class="chat-bubble"
+          >
+            {{ msg.messageContent }}
+          </div>
+        </div>
+        <div class="chat chat-end">
+          <div class="chat-bubble">Hola, ¿qué tal?</div>
+        </div>
+      </div>
+
+      <!-- Input -->
+      <div class="flex gap-2 mt-4">
+        <form @submit.prevent="onSendMessage">
+          <input
+            ref="messageInputRef"
+            v-model="messageInputValue"
+            type="text"
+            placeholder="Escribe un mensaje..."
+            class="input input-bordered flex-1"
+          />
+          <button type="button" class="btn btn-primary">Enviar</button>
+        </form>
+      </div>
+    </div>
+    <div class="modal-backdrop" @click="emit('close')" />
+  </dialog>
+</template>
+
+<script setup lang="ts">
+//import { useAuthStore } from '@/modules/auth/store/auth.store.ts';
+import { useConversationsStore } from '../store/conversations.store';
+import { useQuery } from '@tanstack/vue-query';
+import { getConversationMessagesAction } from '../actions/get-conversation-messages';
+
+import { ref, watch } from 'vue';
+
+interface Props {
+  open: boolean;
+  conversationId: string;
+}
+const props = defineProps<Props>();
+const emit = defineEmits<{ close: [] }>();
+
+//const authStore = useAuthStore();
+const conversationsStore = useConversationsStore();
+
+const { data: messages } = useQuery({
+  queryKey: ['conversation', props.conversationId],
+  queryFn: () => getConversationMessagesAction(props.conversationId),
+  enabled: () => props.open && !!props.conversationId,
+});
+
+watch(messages, (newMessages) => {
+  if (newMessages) {
+    conversationsStore.openConversation(props.conversationId, [...newMessages]);
+  }
+});
+
+const messageInputRef = ref<HTMLInputElement | null>(null);
+const messageInputValue = ref('');
+
+const onSendMessage = async () => {
+  if (!messageInputValue.value) {
+    messageInputRef.value?.focus;
+    return;
+  }
+
+  await conversationsStore.addMessage(props.conversationId, messageInputValue.value);
+
+  messageInputValue.value = '';
+};
+</script>

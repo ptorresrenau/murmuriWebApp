@@ -28,6 +28,9 @@ export class Message {
   @Column('text')
   messageContent: string;
 
+  @Column({ default: false })
+  isRead: boolean;
+
   @ManyToOne(() => Conversation, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'idConversation' })
   conversation: Conversation;

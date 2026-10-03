@@ -7,7 +7,7 @@
         v-for="conv in conversations"
         :key="conv.idConversation"
         class="flex items-center gap-3 p-3 rounded-xl bg-base-200 hover:bg-base-300 transition cursor-pointer"
-        @click="emit('open', conv.idConversation)"
+        @click="emit('openConversation', conv.idConversation)"
       >
         <div class="avatar">
           <div class="w-12 rounded-full">
@@ -29,7 +29,9 @@ import { useQuery } from '@tanstack/vue-query';
 import { getConversationsAction } from '../actions/get-conversations.action';
 import placeholder from '@/assets/blue-background.jpg';
 
-const emit = defineEmits<{ open: [idConversation: string] }>();
+const emit = defineEmits<{
+  openConversation: [idConversation: string];
+}>();
 
 const {
   data: conversations,
