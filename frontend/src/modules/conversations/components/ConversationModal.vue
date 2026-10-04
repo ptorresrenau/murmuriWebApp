@@ -8,18 +8,21 @@
       </div>
 
       <!-- Mensajes -->
-      <div class="flex-1 overflow-y-auto flex flex-col gap-3 pr-1">
-        <div class="chat">
+      <div ref="messagesContainer" class="flex-1 overflow-y-auto flex flex-col gap-3 pr-1">
+        <div
+          v-for="msg in conversationsStore.allMessages[props.conversationId]"
+          :key="msg.idMessage"
+          class="chat"
+          :class="msg.idUser === authStore.idUser ? 'chat-end' : 'chat-start'"
+        >
           <div
-            v-for="msg in conversationsStore.allMessages[props.conversationId]"
-            :key="msg.idMessage"
             class="chat-bubble"
+            :class="
+              msg.idUser === authStore.idUser ? 'chat-bubble-primary' : 'chat-bubble-secondary'
+            "
           >
             {{ msg.messageContent }}
           </div>
-        </div>
-        <div class="chat chat-end">
-          <div class="chat-bubble">Hola, ¿qué tal?</div>
         </div>
       </div>
 
@@ -42,7 +45,7 @@
 </template>
 
 <script setup lang="ts">
-//import { useAuthStore } from '@/modules/auth/store/auth.store.ts';
+import { useAuthStore } from '@/modules/auth/store/auth.store.ts';
 import { useConversationsStore } from '../store/conversations.store';
 import { useQuery } from '@tanstack/vue-query';
 import { getConversationMessagesAction } from '../actions/get-conversation-messages';
@@ -56,7 +59,7 @@ interface Props {
 const props = defineProps<Props>();
 const emit = defineEmits<{ close: [] }>();
 
-//const authStore = useAuthStore();
+const authStore = useAuthStore();
 const conversationsStore = useConversationsStore();
 
 const { data: messages } = useQuery({
@@ -65,12 +68,20 @@ const { data: messages } = useQuery({
   enabled: () => props.open && !!props.conversationId,
 });
 
+const messagesContainer = ref<HTMLElement | null>(null);
+
 watch(messages, (newMessages) => {
   if (newMessages) {
     conversationsStore.openConversation(props.conversationId, [...newMessages]);
   }
 });
 
+watch(messages, () => {
+  messagesContainer.value?.scrollTo({
+    top: messagesContainer.value.scrollHeight,
+    behavior: 'smooth',
+  });
+});
 const messageInputRef = ref<HTMLInputElement | null>(null);
 const messageInputValue = ref('');
 

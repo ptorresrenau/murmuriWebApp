@@ -34,6 +34,27 @@ export const useConversationsStore = defineStore('conversations', () => {
     }
   };
 
+  const receiveMessage = (message: ConversationMessage) => {
+    if (!allMessages.value[message.idConversation]) {
+      allMessages.value[message.idConversation] = [message];
+    } else {
+      allMessages.value[message.idConversation]!.push(message);
+    }
+
+    // // Evitar duplicados por si acaso
+    // const exists = allMessages.value[message.idConversation]
+    //   .some(m => m.idMessage === message.idMessage)
+
+    // if (!exists) {
+    //   allMessages.value[message.idConversation].push(message)
+    // }
+
+    if (message.idConversation !== activeConversationId.value) {
+      unreadCounts.value[message.idConversation] =
+        (unreadCounts.value[message.idConversation] ?? 0) + 1;
+    }
+  };
+
   const closeConversation = () => {
     activeConversationId.value = null;
   };
@@ -45,6 +66,7 @@ export const useConversationsStore = defineStore('conversations', () => {
 
     openConversation,
     addMessage,
+    receiveMessage,
     closeConversation,
   };
 });

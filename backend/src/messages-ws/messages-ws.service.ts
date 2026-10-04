@@ -41,6 +41,12 @@ export class MessagesWsService {
     return Object.keys(this.connectedClients);
   }
 
+  getSocketIdByUserId(userId: string): string | undefined {
+    return Object.keys(this.connectedClients).find(
+      (socketId) => this.connectedClients[socketId].user.id_user === userId,
+    );
+  }
+
   getUserFullName(socketId: string) {
     return this.connectedClients[socketId].user.fullName;
   }

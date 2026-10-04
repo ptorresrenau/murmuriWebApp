@@ -48,8 +48,9 @@
     <MyProfileMenu @logout="onLogout" class="fixed top-10 right-10"> Mi perfil </MyProfileMenu>
 
     <ConversationModal
+      v-if="activeConversationId"
       :open="conversationModalOpen"
-      :conversation-id="activeConversationId ?? '1234'"
+      :conversation-id="activeConversationId"
       @close="conversationModalOpen = false"
     />
   </div>
@@ -69,9 +70,11 @@ import { useMyProfile } from '../composables/useMyProfile.ts';
 import RequestList from '@/modules/requests/components/RequestList.vue';
 import ConversationList from '@/modules/conversations/components/ConversationList.vue';
 import ConversationModal from '@/modules/conversations/components/ConversationModal.vue';
+import { useSocket } from '@/modules/common/composables/useSocket.ts';
 
 const router = useRouter();
 const authStore = useAuthStore();
+const { disconnect } = useSocket();
 
 const {
   myProfile,
@@ -101,6 +104,7 @@ const openFilePicker = (position: number) => {
 
 const onLogout = () => {
   authStore.logout();
+  disconnect();
   router.push('/');
 };
 </script>

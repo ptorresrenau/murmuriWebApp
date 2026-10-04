@@ -5,6 +5,7 @@ import { AuthModule } from '../auth/auth.module';
 
 @Module({
   providers: [MessagesWsGateway, MessagesWsService],
-  imports: [AuthModule]
+  imports: [AuthModule],
+  exports: [MessagesWsService, MessagesWsGateway],
 })
 export class MessagesWsModule {}

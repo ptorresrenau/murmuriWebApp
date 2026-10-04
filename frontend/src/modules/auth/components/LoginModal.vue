@@ -52,6 +52,7 @@
 import { ref } from 'vue';
 import { useAuthStore } from '../store/auth.store';
 import { useToast } from 'vue-toastification';
+import { useSocket } from '@/modules/common/composables/useSocket';
 
 interface Props {
   open: boolean;
@@ -66,6 +67,7 @@ const emits = defineEmits<{
 }>();
 
 const authStore = useAuthStore();
+const { connect } = useSocket();
 const toast = useToast();
 
 const mailInputValue = ref('');
@@ -109,6 +111,7 @@ const onLogin = async () => {
   const ok = await authStore.login(mailInputValue.value, pwdInputValue.value);
 
   if (ok) {
+    connect(authStore.token);
     emits('close');
   } else {
     toast.error('Mail or pwd are incorrect');

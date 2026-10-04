@@ -4,6 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Message } from './entities/message.entity';
 import { Conversation } from '../conversations/entities/conversation.entity';
+import { MessagesWsGateway } from '../messages-ws/messages-ws.gateway';
 
 @Injectable()
 export class MessagesService {
@@ -13,6 +14,8 @@ export class MessagesService {
 
     @InjectRepository(Message)
     private readonly messagesRepository: Repository<Message>,
+
+    private readonly messagesWsGateway: MessagesWsGateway,
   ) {}
 
   async create(idUser: string, createMessageDto: CreateMessageDto) {
@@ -20,7 +23,6 @@ export class MessagesService {
 
     //TO DO: COMPROBAR QUE EL USUARIO SEA PARTICIPE
     const existingConversation = await this.conversationsRepository.findOneBy({ idConversation });
-    console.log(existingConversation);
     if (existingConversation) {
       try {
         const newMessage = this.messagesRepository.create({
@@ -29,7 +31,16 @@ export class MessagesService {
           messageContent,
         });
 
+        const idUserReceiver =
+          existingConversation.idUserMin === idUser
+            ? existingConversation.idUserMax
+            : existingConversation.idUserMin;
+
         await this.messagesRepository.save(newMessage);
+
+        //EMITE WEBSOCKET
+        this.messagesWsGateway.emitNewMessage(newMessage, idUserReceiver);
+
         return newMessage;
       } catch (error) {
         throw new InternalServerErrorException(error);
