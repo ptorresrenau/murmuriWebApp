@@ -23,4 +23,10 @@ export class MessagesController {
   ) {
     return this.messagesService.findAllConversationMessages(user.id_user, idConversation);
   }
+
+  @Get()
+  @Auth()
+  getUnreadCounts(@GetUser() user: User) {
+    return this.messagesService.getUnreadCounts(user.id_user);
+  }
 }

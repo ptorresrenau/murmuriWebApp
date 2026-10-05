@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { CreateMessageDto } from './dto/create-message.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Not, Repository } from 'typeorm';
 import { Message } from './entities/message.entity';
 import { Conversation } from '../conversations/entities/conversation.entity';
 import { MessagesWsGateway } from '../messages-ws/messages-ws.gateway';
@@ -59,5 +59,20 @@ export class MessagesService {
       const conversationMessages = await this.messagesRepository.findBy({ idConversation });
       return conversationMessages;
     } else throw new BadRequestException('This user has not any active conversation with this id');
+  }
+
+  async getUnreadCounts(idUser: string): Promise<Record<string, number>> {
+    const rows = await this.messagesRepository
+      .createQueryBuilder('m')
+      .select('m.idConversation', 'idConversation')
+      .addSelect('COUNT(*)', 'count')
+      .innerJoin('conversations', 'c', 'c.idConversation = m.idConversation')
+      .where('(c.idUserMin = :idUser OR c.idUserMax = :idUser)', { idUser })
+      .andWhere('m.idUser != :idUser', { idUser })
+      .andWhere('m.isRead = false')
+      .groupBy('m.idConversation')
+      .getRawMany();
+
+    return Object.fromEntries(rows.map((r) => [r.idConversation, Number(r.count)]));
   }
 }

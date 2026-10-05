@@ -53,6 +53,8 @@ import { ref } from 'vue';
 import { useAuthStore } from '../store/auth.store';
 import { useToast } from 'vue-toastification';
 import { useSocket } from '@/modules/common/composables/useSocket';
+import { useQueryClient } from '@tanstack/vue-query';
+import { getUnreadCountsAction } from '@/modules/conversations/actions/get-unread-counts.action';
 
 interface Props {
   open: boolean;
@@ -69,6 +71,7 @@ const emits = defineEmits<{
 const authStore = useAuthStore();
 const { connect } = useSocket();
 const toast = useToast();
+const queryClient = useQueryClient();
 
 const mailInputValue = ref('');
 const pwdInputValue = ref('');
@@ -112,6 +115,12 @@ const onLogin = async () => {
 
   if (ok) {
     connect(authStore.token);
+
+    await queryClient.fetchQuery({
+      queryKey: ['unreadCounts'],
+      queryFn: () => getUnreadCountsAction(),
+    });
+
     emits('close');
   } else {
     toast.error('Mail or pwd are incorrect');
