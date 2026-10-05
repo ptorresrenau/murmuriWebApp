@@ -14,6 +14,7 @@ export const useSocket = () => {
     });
 
     addListeners();
+    console.log('CONECTAU');
   };
 
   const addListeners = () => {

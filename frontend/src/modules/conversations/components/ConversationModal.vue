@@ -4,13 +4,13 @@
       <!-- Header -->
       <div class="flex items-center justify-between mb-4">
         <h3 class="font-semibold text-lg">Conversación</h3>
-        <button class="btn btn-sm btn-ghost btn-circle" @click="emit('close')">✕</button>
+        <button class="btn btn-sm btn-ghost btn-circle" @click="onCloseConversation">✕</button>
       </div>
 
       <!-- Mensajes -->
       <div ref="messagesContainer" class="flex-1 overflow-y-auto flex flex-col gap-3 pr-1">
         <div
-          v-for="msg in conversationsStore.allMessages[props.conversationId]"
+          v-for="msg in messages"
           :key="msg.idMessage"
           class="chat"
           :class="msg.idUser === authStore.idUser ? 'chat-end' : 'chat-start'"
@@ -40,7 +40,7 @@
         </form>
       </div>
     </div>
-    <div class="modal-backdrop" @click="emit('close')" />
+    <div class="modal-backdrop" @click="onCloseConversation" />
   </dialog>
 </template>
 
@@ -70,18 +70,28 @@ const { data: messages } = useQuery({
 
 const messagesContainer = ref<HTMLElement | null>(null);
 
+// Al abrir → solo marca activa
+watch(
+  () => props.open,
+  (isOpen) => {
+    if (isOpen) conversationsStore.setActiveConversation(props.conversationId);
+  },
+  { immediate: true },
+);
+
+// Cuando lleguen mensajes → hidrata el store si hace falta
+
 watch(messages, (newMessages) => {
   if (newMessages) {
     conversationsStore.openConversation(props.conversationId, [...newMessages]);
   }
-});
 
-watch(messages, () => {
   messagesContainer.value?.scrollTo({
     top: messagesContainer.value.scrollHeight,
     behavior: 'smooth',
   });
 });
+
 const messageInputRef = ref<HTMLInputElement | null>(null);
 const messageInputValue = ref('');
 
@@ -94,5 +104,10 @@ const onSendMessage = async () => {
   await conversationsStore.addMessage(props.conversationId, messageInputValue.value);
 
   messageInputValue.value = '';
+};
+
+const onCloseConversation = () => {
+  conversationsStore.closeConversation();
+  emit('close');
 };
 </script>

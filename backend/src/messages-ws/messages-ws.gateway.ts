@@ -28,6 +28,7 @@ export class MessagesWsGateway {
       return;
     }
 
+    console.log('Cliente conectado', client.id);
     this.wss.emit('clients-updated', this.messagesWsService.getConnectedClients());
   }
 

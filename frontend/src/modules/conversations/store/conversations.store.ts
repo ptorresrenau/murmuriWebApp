@@ -3,17 +3,22 @@ import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { sendConversationMessageAction } from '../actions/send-conversation-message';
 import { useToast } from 'vue-toastification';
+import { useQueryClient } from '@tanstack/vue-query';
 
 export const useConversationsStore = defineStore('conversations', () => {
   const activeConversationId = ref<string | null>(null);
-  const allMessages = ref<Record<string, ConversationMessage[]>>({});
   const unreadCounts = ref<Record<string, number>>({});
+
+  const queryClient = useQueryClient();
 
   const openConversation = (conversationId: string, initialMessages: ConversationMessage[]) => {
     activeConversationId.value = conversationId;
-    if (!allMessages.value[conversationId]) {
-      allMessages.value[conversationId] = initialMessages;
-    }
+
+    unreadCounts.value[conversationId] = 0;
+  };
+
+  const setActiveConversation = (conversationId: string) => {
+    activeConversationId.value = conversationId;
     unreadCounts.value[conversationId] = 0;
   };
 
@@ -21,24 +26,26 @@ export const useConversationsStore = defineStore('conversations', () => {
     try {
       const newMessage = await sendConversationMessageAction(conversationId, messageContent);
 
-      if (!allMessages.value[conversationId]) {
-        allMessages.value[conversationId] = [];
-      }
-      allMessages.value[conversationId].push(newMessage);
-
-      if (conversationId !== activeConversationId.value) {
-        unreadCounts.value[conversationId] = (unreadCounts.value[conversationId] ?? 0) + 1;
-      }
+      queryClient.setQueryData(
+        ['conversation', conversationId],
+        (old: ConversationMessage[] = []) => [...old, newMessage],
+      );
     } catch (error) {
       useToast().error(error);
     }
   };
 
   const receiveMessage = (message: ConversationMessage) => {
-    if (!allMessages.value[message.idConversation]) {
-      allMessages.value[message.idConversation] = [message];
-    } else {
-      allMessages.value[message.idConversation]!.push(message);
+    const existingMessages = queryClient.getQueryData<ConversationMessage[]>([
+      'conversation',
+      message.idConversation,
+    ]);
+
+    if (existingMessages) {
+      queryClient.setQueryData(
+        ['conversation', message.idConversation],
+        (old: ConversationMessage[] = []) => [...old, message],
+      );
     }
 
     // // Evitar duplicados por si acaso
@@ -61,10 +68,10 @@ export const useConversationsStore = defineStore('conversations', () => {
 
   return {
     activeConversationId,
-    allMessages,
     unreadCounts,
 
     openConversation,
+    setActiveConversation,
     addMessage,
     receiveMessage,
     closeConversation,

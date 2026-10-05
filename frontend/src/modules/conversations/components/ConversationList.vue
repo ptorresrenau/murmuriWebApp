@@ -19,6 +19,12 @@
           <span class="font-semibold">{{ conv.otherUser.fullName }}</span>
           <span class="text-sm text-base-content/60">{{ timeLeft(conv.expiresAt) }}</span>
         </div>
+
+        <div class="w-12 rounded-full">
+          <p v-if="conversationsStore.unreadCounts[conv.idConversation]">
+            {{ conversationsStore.unreadCounts[conv.idConversation] }}
+          </p>
+        </div>
       </li>
     </ul>
   </div>
@@ -28,10 +34,13 @@
 import { useQuery } from '@tanstack/vue-query';
 import { getConversationsAction } from '../actions/get-conversations.action';
 import placeholder from '@/assets/blue-background.jpg';
+import { useConversationsStore } from '../store/conversations.store';
 
 const emit = defineEmits<{
   openConversation: [idConversation: string];
 }>();
+
+const conversationsStore = useConversationsStore();
 
 const {
   data: conversations,
