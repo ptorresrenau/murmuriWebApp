@@ -48,17 +48,11 @@ export const useConversationsStore = defineStore('conversations', () => {
       );
     }
 
-    // // Evitar duplicados por si acaso
-    // const exists = allMessages.value[message.idConversation]
-    //   .some(m => m.idMessage === message.idMessage)
-
-    // if (!exists) {
-    //   allMessages.value[message.idConversation].push(message)
-    // }
-
     if (message.idConversation !== activeConversationId.value) {
-      unreadCounts.value[message.idConversation] =
-        (unreadCounts.value[message.idConversation] ?? 0) + 1;
+      queryClient.setQueryData(['unreadCounts'], (old: Record<string, number> = {}) => ({
+        ...old,
+        [message.idConversation]: (old[message.idConversation] ?? 0) + 1,
+      }));
     }
   };
 

@@ -21,7 +21,7 @@
         </div>
 
         <div class="w-12 rounded-full">
-          <p v-if="unreadCounts[conv.idConversation]">
+          <p v-if="unreadCounts?.[conv.idConversation]">
             {{ unreadCounts[conv.idConversation] }}
           </p>
         </div>
@@ -31,18 +31,19 @@
 </template>
 
 <script setup lang="ts">
-import { useQuery, useQueryClient } from '@tanstack/vue-query';
+import { useQuery } from '@tanstack/vue-query';
 import { getConversationsAction } from '../actions/get-conversations.action';
 import placeholder from '@/assets/blue-background.jpg';
+import { getUnreadCountsAction } from '../actions/get-unread-counts.action';
 
 const emit = defineEmits<{
   openConversation: [idConversation: string];
 }>();
 
-const queryClient = useQueryClient();
-
-const unreadCounts = queryClient.getQueryData<Record<string, number>>(['unreadCounts']) ?? {};
-
+const { data: unreadCounts } = useQuery<Record<string, number>>({
+  queryKey: ['unreadCounts'],
+  queryFn: () => getUnreadCountsAction(),
+});
 const {
   data: conversations,
   isLoading,

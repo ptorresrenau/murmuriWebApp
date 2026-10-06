@@ -21,8 +21,6 @@ export const useSocket = () => {
     const conversationsStore = useConversationsStore();
 
     socket.value?.on('new-message', (message: ConversationMessage) => {
-      console.log('WS RECIBIDO');
-
       conversationsStore.receiveMessage(message);
     });
   };

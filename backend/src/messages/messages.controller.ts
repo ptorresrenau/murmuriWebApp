@@ -29,4 +29,10 @@ export class MessagesController {
   getUnreadCounts(@GetUser() user: User) {
     return this.messagesService.getUnreadCounts(user.id_user);
   }
+
+  @Patch(':idConversation')
+  @Auth()
+  markAsRead(@Param('idConversation') idConversation: string, @GetUser() user: User) {
+    return this.messagesService.markAllAsRead(idConversation, user.id_user);
+  }
 }

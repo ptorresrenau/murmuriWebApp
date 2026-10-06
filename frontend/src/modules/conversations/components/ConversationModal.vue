@@ -47,9 +47,9 @@
 <script setup lang="ts">
 import { useAuthStore } from '@/modules/auth/store/auth.store.ts';
 import { useConversationsStore } from '../store/conversations.store';
-import { useQuery } from '@tanstack/vue-query';
+import { useQuery, useQueryClient } from '@tanstack/vue-query';
 import { getConversationMessagesAction } from '../actions/get-conversation-messages';
-
+import { markMessagesAsreadAction } from '../actions/mark-messages-asread';
 import { ref, watch } from 'vue';
 
 interface Props {
@@ -61,6 +61,7 @@ const emit = defineEmits<{ close: [] }>();
 
 const authStore = useAuthStore();
 const conversationsStore = useConversationsStore();
+const queryClient = useQueryClient();
 
 const { data: messages } = useQuery({
   queryKey: ['conversation', props.conversationId],
@@ -74,7 +75,15 @@ const messagesContainer = ref<HTMLElement | null>(null);
 watch(
   () => props.open,
   (isOpen) => {
-    if (isOpen) conversationsStore.setActiveConversation(props.conversationId);
+    if (isOpen) {
+      conversationsStore.setActiveConversation(props.conversationId);
+
+      markMessagesAsreadAction(props.conversationId);
+      queryClient.setQueryData<Record<string, number>>(['unreadCounts'], (old = {}) => ({
+        ...old,
+        [props.conversationId]: 0,
+      }));
+    }
   },
   { immediate: true },
 );

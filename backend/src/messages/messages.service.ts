@@ -75,4 +75,17 @@ export class MessagesService {
 
     return Object.fromEntries(rows.map((r) => [r.idConversation, Number(r.count)]));
   }
+
+  async markAllAsRead(idConversation: string, idUser: string) {
+    const result = await this.messagesRepository.update(
+      {
+        idConversation,
+        idUser: Not(idUser),
+        isRead: false,
+      },
+      { isRead: true },
+    );
+
+    return result.affected !== 0 && result.affected !== undefined;
+  }
 }
