@@ -1,14 +1,28 @@
 <template>
   <dialog class="modal" :open="props.open">
-    <div class="modal-box w-11/12 max-w-3xl h-[80vh] flex flex-col">
+    <div class="modal-box h-[80vh] wii-modal flex flex-col">
       <!-- Header -->
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="font-semibold text-lg">Conversación</h3>
-        <button class="btn btn-sm btn-ghost btn-circle" @click="onCloseConversation">✕</button>
+      <div
+        class="mb-4 flex items-center gap-4 rounded-2xl border p-3"
+        style="
+          border-color: var(--color-base-300);
+          background: linear-gradient(to bottom, white, var(--color-base-200));
+          box-shadow: 0 3px 8px rgba(143, 168, 192, 0.25);
+        "
+      >
+        <img
+          :src="props.otherUser.photoUrl ?? placeholder"
+          :alt="props.otherUser.fullName"
+          class="h-[10vh] w-[10vh] rounded-full"
+        />
+
+        <h3 class="wii-title flex-1 text-left text-xl">
+          {{ props.otherUser.fullName }}
+        </h3>
       </div>
 
       <!-- Mensajes -->
-      <div ref="messagesContainer" class="flex-1 overflow-y-auto flex flex-col gap-3 pr-1">
+      <div ref="messagesContainer" class="flex flex-1 flex-col gap-3 overflow-y-auto pr-1">
         <div
           v-for="msg in messages"
           :key="msg.idMessage"
@@ -27,19 +41,21 @@
       </div>
 
       <!-- Input -->
-      <div class="flex gap-2 mt-4">
-        <form @submit.prevent="onSendMessage">
+      <div class="mt-4">
+        <form @submit.prevent="onSendMessage" class="flex items-center gap-2">
           <input
             ref="messageInputRef"
             v-model="messageInputValue"
             type="text"
             placeholder="Escribe un mensaje..."
-            class="input input-bordered flex-1"
+            class="input wii-input flex-1"
           />
-          <button type="button" class="btn btn-primary">Enviar</button>
+
+          <button type="button" class="btn wii-button">Enviar</button>
         </form>
       </div>
     </div>
+
     <div class="modal-backdrop" @click="onCloseConversation" />
   </dialog>
 </template>
@@ -51,10 +67,13 @@ import { useQuery, useQueryClient } from '@tanstack/vue-query';
 import { getConversationMessagesAction } from '../actions/get-conversation-messages';
 import { markMessagesAsreadAction } from '../actions/mark-messages-asread';
 import { ref, watch } from 'vue';
+import type { ConversationInfo } from '@murmuriWebApp/shared/src/index';
+import placeholder from '@/assets/blue-background.jpg';
 
 interface Props {
   open: boolean;
   conversationId: string;
+  otherUser: ConversationInfo['otherUser'];
 }
 const props = defineProps<Props>();
 const emit = defineEmits<{ close: [] }>();

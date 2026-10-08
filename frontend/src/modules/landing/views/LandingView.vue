@@ -1,22 +1,10 @@
 <template>
   <div class="min-h-screen flex flex-col items-center justify-center">
-    <video
-      autoplay
-      muted
-      loop
-      playsinline
-      class="absolute inset-0 w-full h-full object-cover -z-10"
-    >
-      <source src="@/assets/background-video.mp4" type="video/mp4" />
-    </video>
-
-    <LoginButton
-      v-if="!authStore.isAuthenticated"
-      @click="loginModalOpen = true"
-      class="fixed top-10 right-10"
-    >
-      Log In
-    </LoginButton>
+    <div class="fixed top-10 right-10">
+      <LoginButton v-if="!authStore.isAuthenticated" @click="loginModalOpen = true">
+        Log In
+      </LoginButton>
+    </div>
 
     <UserMenu
       v-if="authStore.isAuthenticated"

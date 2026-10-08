@@ -1,18 +1,33 @@
 <template>
-  <div class="flex h-[30vh] w-full">
-    <div v-for="pos in 3" :key="pos" class="relative group/photo w-1/3 h-full">
-      <img
-        :src="photos.find((p) => p.position === pos)?.url ?? placeholder"
-        class="w-full h-full object-cover"
-      />
+  <div class="wii-banner-wrapper">
+    <!-- Toolbar -->
+    <div class="wii-banner-toolbar"></div>
 
-      <button
-        v-if="editable"
-        class="absolute inset-0 bg-black/40 text-white text-4xl opacity-0 group-hover/photo:opacity-100 transition flex items-center justify-center"
-        @click="emits('edit', pos)"
-      >
-        +
-      </button>
+    <!-- Fotos -->
+    <div :class="editable ? 'wii-banner wii-banner-small' : 'wii-banner'">
+      <!-- Columna izquierda: dos fotos apiladas -->
+      <div class="flex flex-col gap-2 w-1/2 h-full">
+        <div
+          v-for="pos in [1, 2]"
+          :key="pos"
+          class="group/photo relative flex-1 overflow-hidden rounded-xl"
+        >
+          <img
+            :src="photos.find((p) => p.position === pos)?.url ?? placeholder"
+            class="h-full w-full object- object-top"
+          />
+          <button v-if="editable" class="wii-banner-edit" @click="emits('edit', pos)">+</button>
+        </div>
+      </div>
+
+      <!-- Columna derecha: una foto grande -->
+      <div class="group/photo relative w-1/2 overflow-hidden rounded-xl">
+        <img
+          :src="photos.find((p) => p.position === 3)?.url ?? placeholder"
+          class="h-full w-full object-cover"
+        />
+        <button v-if="editable" class="wii-banner-edit" @click="emits('edit', 3)">+</button>
+      </div>
     </div>
   </div>
 </template>

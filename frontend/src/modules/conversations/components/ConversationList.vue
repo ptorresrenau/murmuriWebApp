@@ -1,32 +1,41 @@
 <template>
-  <div>
-    <div v-if="isLoading">Cargando...</div>
-    <div v-else-if="isError">Error al cargar las conversaciones</div>
-    <ul v-else class="flex flex-col gap-3">
-      <li
-        v-for="conv in conversations"
-        :key="conv.idConversation"
-        class="flex items-center gap-3 p-3 rounded-xl bg-base-200 hover:bg-base-300 transition cursor-pointer"
-        @click="emit('openConversation', conv.idConversation)"
-      >
-        <div class="avatar">
-          <div class="w-12 rounded-full">
-            <img :src="conv.otherUser.photoUrl ?? placeholder" :alt="conv.otherUser.fullName" />
+  <div class="wii-requests">
+    <h2 class="wii-requests-title">Conversaciones</h2>
+
+    <div>
+      <div v-if="isLoading">Cargando...</div>
+
+      <div v-else-if="isError">Error al cargar las conversaciones</div>
+
+      <ul v-else class="flex flex-col gap-3">
+        <li
+          v-for="conv in conversations"
+          :key="conv.idConversation"
+          class="wii-request group relative flex cursor-pointer items-center gap-3 p-3"
+          @click="emit('openConversation', conv.idConversation, conv.otherUser)"
+        >
+          <div class="avatar">
+            <div class="w-12 rounded-full">
+              <img :src="conv.otherUser.photoUrl ?? placeholder" :alt="conv.otherUser.fullName" />
+            </div>
           </div>
-        </div>
 
-        <div class="flex flex-col flex-1">
-          <span class="font-semibold">{{ conv.otherUser.fullName }}</span>
-          <span class="text-sm text-base-content/60">{{ timeLeft(conv.expiresAt) }}</span>
-        </div>
+          <div class="flex flex-1 flex-col">
+            <span class="wii-request-name">
+              {{ conv.otherUser.fullName }}
+            </span>
 
-        <div class="w-12 rounded-full">
-          <p v-if="unreadCounts?.[conv.idConversation]">
+            <span class="wii-request-time">
+              {{ `${timeLeft(conv.expiresAt)} ⏱️` }}
+            </span>
+          </div>
+
+          <div v-if="unreadCounts?.[conv.idConversation]" class="wii-unread">
             {{ unreadCounts[conv.idConversation] }}
-          </p>
-        </div>
-      </li>
-    </ul>
+          </div>
+        </li>
+      </ul>
+    </div>
   </div>
 </template>
 
@@ -35,9 +44,10 @@ import { useQuery } from '@tanstack/vue-query';
 import { getConversationsAction } from '../actions/get-conversations.action';
 import placeholder from '@/assets/blue-background.jpg';
 import { getUnreadCountsAction } from '../actions/get-unread-counts.action';
+import type { ConversationInfo } from '@murmuriWebApp/shared/src/index';
 
 const emit = defineEmits<{
-  openConversation: [idConversation: string];
+  openConversation: [idConversation: string, otherUser: ConversationInfo['otherUser']];
 }>();
 
 const { data: unreadCounts } = useQuery<Record<string, number>>({

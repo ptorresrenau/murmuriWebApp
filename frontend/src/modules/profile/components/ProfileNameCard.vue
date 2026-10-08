@@ -1,25 +1,50 @@
 <template>
-  <div class="flex items-center gap-2">
-    <h2 v-if="!isEditing" class="text-2xl font-bold">
+  <div class="flex flex-col items-center">
+    <h2 v-if="!isEditing" class="wii-name">
       {{ props.profileFullName || 'Sin nombre' }}
     </h2>
     <input
       v-else
       v-model="draft"
-      class="input input-bordered input-sm w-full max-w-xs"
+      class="input input-sm wii-input"
       @keyup.enter="save"
       @keyup.esc="cancel"
     />
-
     <button
       v-if="props.editable"
-      class="btn btn-ghost btn-xs"
+      class="btn btn-sm btn-ghost wii-edit"
       @click="isEditing ? save() : start()"
     >
       {{ isEditing ? '✓' : '✏️' }}
     </button>
   </div>
 </template>
+
+<style scoped>
+@reference "@/assets/main.css";
+
+.wii-name {
+  @apply text-2xl font-bold mt-10  self-center-safe;
+  font-family: var(--font-flux);
+  color: var(--color-primary);
+
+  text-shadow: 0 1px 3px rgba(143, 168, 192, 0.3);
+}
+
+.wii-input {
+  @apply rounded-xl text-2xl font-bold mt-10  w-auto;
+  width: fit-content;
+  border-color: var(--color-base-300);
+  background: linear-gradient(to bottom, white, var(--color-base-200));
+  font-family: var(--font-flux);
+}
+
+.wii-edit {
+  @apply rounded-xl;
+  color: var(--color-primary);
+  border-color: var(--color-base-300);
+}
+</style>
 
 <script setup lang="ts">
 import { ref } from 'vue';

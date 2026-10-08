@@ -1,56 +1,64 @@
 <template>
-  <div class="min-h-screen flex flex-col">
-    <!-- Banner + medallón + info -->
-    <div class="relative w-full">
-      <ProfilePictureBanner :photos="profileBannerPictures" editable @edit="openFilePicker" />
+  <div>
+    <MyProfileMenu @logout="onLogout" class="fixed top-6 right-6 z-20">Mi perfil</MyProfileMenu>
+    <input ref="fileInput" type="file" accept="image/*" class="hidden" @change="onFileSelected" />
 
-      <input ref="fileInput" type="file" accept="image/*" class="hidden" @change="onFileSelected" />
+    <div class="min-h-screen flex items-center justify-center px-10 py-20">
+      <div class="grid w-full max-w-6xl grid-cols-2 gap-12 items-start">
+        <!-- IZQUIERDA: info + solicitudes -->
+        <div class="flex flex-col gap-6">
+          <div v-if="isLoading" class="flex flex-col items-center gap-4">
+            <div class="skeleton w-20 h-20 rounded-full" />
+            <div class="skeleton h-6 w-40" />
+          </div>
+          <template v-else>
+            <div class="flex flex-col items-center gap-4">
+              <!-- Medallón -->
+              <div class="relative z-10">
+                <ProfilePictureMedallion
+                  :profile-picture-src="profilePicture"
+                  :editable="true"
+                  @edit="openFilePicker"
+                />
+              </div>
 
-      <div class="absolute bottom-0 translate-x-1/4 translate-y-1/2 z-10">
-        <div v-if="isLoading">Cargando...</div>
-        <div v-else-if="isError">Usuario no encontrado</div>
-        <ProfilePictureMedallion
-          v-else
-          :profile-picture-src="profilePicture"
-          :editable="true"
-          @edit="openFilePicker"
-        />
-      </div>
+              <!-- Cuerpo -->
+              <div class="wii-profile-card">
+                <ProfileNameCard
+                  editable
+                  :profile-full-name="myProfile?.fullName ?? 'Unknown'"
+                  @save="updateFullName"
+                />
+                <ProfileInterestsCard
+                  editable
+                  :profile-interests="myProfile?.interests ?? []"
+                  @save="saveInterests"
+                />
+              </div>
+            </div>
+          </template>
 
-      <div class="absolute bottom-2 left-48 z-10 flex flex-col gap-2 bg-amber-50">
-        <ProfileNameCard
-          editable
-          :profile-full-name="myProfile?.fullName ?? 'Unknown'"
-          @save="updateFullName"
-        />
-        <ProfileInterestsCard
-          editable
-          :profile-interests="myProfile?.interests ?? []"
-          @save="saveInterests"
-        />
+          <section>
+            <RequestList />
+          </section>
+        </div>
+
+        <!-- DERECHA: fotos + conversaciones -->
+        <div class="flex flex-col gap-8">
+          <ProfilePictureBanner :photos="profileBannerPictures" editable @edit="openFilePicker" />
+
+          <section>
+            <ConversationList @open-conversation="openConversation" />
+          </section>
+        </div>
       </div>
     </div>
-
-    <!-- Contenido principal -->
-    <div class="mt-24 px-8 grid grid-cols-1 md:grid-cols-2 gap-8">
-      <section>
-        <h2 class="text-lg font-semibold mb-4">Solicitudes enviadas</h2>
-        <RequestList />
-      </section>
-
-      <section>
-        <h2 class="text-lg font-semibold mb-4">Conversaciones activas</h2>
-        <ConversationList @open-conversation="openConversation" />
-      </section>
-    </div>
-
-    <!-- UI fija -->
-    <MyProfileMenu @logout="onLogout" class="fixed top-10 right-10"> Mi perfil </MyProfileMenu>
 
     <ConversationModal
-      v-if="activeConversationId"
+      v-if="activeConversationId && conversationOtherUser"
       :open="conversationModalOpen"
       :conversation-id="activeConversationId"
+      :other-user="conversationOtherUser"
       @close="conversationModalOpen = false"
     />
   </div>
@@ -71,6 +79,7 @@ import RequestList from '@/modules/requests/components/RequestList.vue';
 import ConversationList from '@/modules/conversations/components/ConversationList.vue';
 import ConversationModal from '@/modules/conversations/components/ConversationModal.vue';
 import { useSocket } from '@/modules/common/composables/useSocket.ts';
+import type { ConversationInfo } from '@murmuriWebApp/shared/src/index';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -79,7 +88,7 @@ const { disconnect } = useSocket();
 const {
   myProfile,
   isLoading,
-  isError,
+
   profilePicture,
   profileBannerPictures,
   positionToEdit,
@@ -90,9 +99,11 @@ const {
 
 const conversationModalOpen = ref(false);
 const activeConversationId = ref<string | null>(null);
-const openConversation = (conversationId: string) => {
+const conversationOtherUser = ref<ConversationInfo['otherUser'] | null>(null);
+const openConversation = (conversationId: string, otherUser: ConversationInfo['otherUser']) => {
   activeConversationId.value = conversationId;
   conversationModalOpen.value = true;
+  conversationOtherUser.value = otherUser;
 };
 
 const fileInput = ref<HTMLInputElement | null>(null);

@@ -1,0 +1,57 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 320 180"
+  fill="none"
+>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#eef5fc"/>
+    </linearGradient>
+
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow
+        dx="0"
+        dy="4"
+        stdDeviation="4"
+        flood-color="#8fa8c0"
+        flood-opacity=".35"
+      />
+    </filter>
+  </defs>
+
+  <!-- Canal -->
+  <rect
+    x="8"
+    y="8"
+    width="304"
+    height="164"
+    rx="28"
+    fill="url(#bg)"
+    stroke="#c9d7e5"
+    stroke-width="2"
+    filter="url(#shadow)"
+  />
+
+  <!-- Brillo superior -->
+  <path
+    d="M35 45C45 27 65 22 90 22H230C255 22 275 27 285 45"
+    stroke="#ffffff"
+    stroke-width="5"
+    stroke-linecap="round"
+    opacity=".9"
+  />
+
+  <!-- M -->
+  <text
+    x="160"
+    y="125"
+    text-anchor="middle"
+    font-family="sans-serif"
+    font-size="82"
+    font-weight="900"
+    fill="#9bc7f5"
+  >
+    Murmuri
+  </text>
+</svg>

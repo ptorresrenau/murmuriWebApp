@@ -1,23 +1,61 @@
 <template>
-  <div class="min-h-screen flex flex-col items-center">
-    <div class="relative w-full">
-      <ProfilePictureBanner :photos="profileBannerPictures" />
-
-      <div class="absolute bottom-0 translate-x-1/4 translate-y-1/2 z-10">
-        <div v-if="isLoading">Cargando...</div>
-        <div v-else-if="isError">Usuario no encontrado</div>
-        <ProfilePictureMedallion v-else :profile-picture-src="profilePicture" />
-      </div>
-
-      <div class="absolute bottom-0 translate-x-10/9 translate-y-2/2 z-10 flex flex-col gap-2">
-        <ProfileNameCard :profile-full-name="publicProfile?.fullName ?? 'Unknown'" />
-        <ProfileInterestsCard :profile-interests="publicProfile?.interests ?? []" />
-      </div>
+  <div>
+    <!-- Botón volver -->
+    <div class="fixed top-6 left-6 z-20">
+      <CommonButton>
+        <RouterLink to="/">← Volver</RouterLink>
+      </CommonButton>
     </div>
 
-    <div class="w-full mt-16"></div>
+    <!-- Contenido -->
+    <div class="min-h-screen min-w-screen flex items-center justify-center px-30 py-20">
+      <div class="grid w-full h-full grid-cols-[1fr_3fr] items-center gap-12">
+        <!-- INFO IZQUIERDA -->
+        <div class="flex justify-center">
+          <template v-if="isLoading">
+            <div class="flex flex-col items-center gap-4">
+              <div class="skeleton w-20 h-20 rounded-full" />
+              <div class="flex flex-col items-center gap-2">
+                <div class="skeleton h-6 w-40" />
+                <div class="skeleton h-4 w-60" />
+              </div>
+            </div>
+          </template>
 
-    <MailButton @click="requestModalOpen = true"> Enviar solicitud </MailButton>
+          <template v-else-if="isError"> Usuario no encontrado </template>
+
+          <template v-else>
+            <div class="relative flex flex-col items-center">
+              <!-- Medallón -->
+              <div class="relative z-10">
+                <ProfilePictureMedallion :profile-picture-src="profilePicture" />
+              </div>
+
+              <!-- Cuerpo -->
+              <div class="wii-profile-card">
+                <ProfileNameCard :profile-full-name="publicProfile?.fullName ?? 'Unknown'" />
+
+                <ProfileInterestsCard :profile-interests="publicProfile?.interests ?? []" />
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <!-- FOTOS + BOTÓN DERECHA -->
+        <div class="flex flex-col items-center gap-6">
+          <div class="wii-card w-full overflow-hidden">
+            <div class="relative">
+              <div v-if="isLoading" class="skeleton h-48 w-full rounded-none" />
+
+              <ProfilePictureBanner v-else :photos="profileBannerPictures" />
+            </div>
+          </div>
+
+          <!-- Acción -->
+          <CommonButton @click="requestModalOpen = true"> Enviar solicitud </CommonButton>
+        </div>
+      </div>
+    </div>
 
     <RequestModal
       :open="requestModalOpen"
@@ -49,10 +87,10 @@ import { getPublicProfileAction } from '../actions/get-public-profile.action.ts'
 import ProfilePictureBanner from '../components/ProfilePictureBanner.vue';
 import ProfileInterestsCard from '../components/ProfileInterestsCard.vue';
 import ProfileNameCard from '../components/ProfileNameCard.vue';
-import MailButton from '@/modules/common/components/MailButton.vue';
 import RequestModal from '@/modules/requests/components/RequestModal.vue';
 import LoginModal from '@/modules/auth/components/LoginModal.vue';
 import RegisterModal from '@/modules/auth/components/RegisterModal.vue';
+import CommonButton from '@/modules/common/components/CommonButton.vue';
 
 const route = useRoute();
 const idUser = computed(() => route.params.idUser as string);

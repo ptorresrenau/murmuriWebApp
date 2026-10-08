@@ -5,16 +5,21 @@ import { loginAction } from '../actions/login.action';
 import { useLocalStorage } from '@vueuse/core';
 import { registerAction } from '../actions/register.action';
 import { checkAuthAction } from '../actions/check-auth.action';
+import { useSocket } from '@/modules/common/composables/useSocket';
 
 export const useAuthStore = defineStore('auth', () => {
   const authStatus = ref(AuthStatus.Checking);
   const idUser = ref('');
   const token = ref(useLocalStorage('token', ''));
 
+  const { connect, disconnect } = useSocket();
+
   const logout = () => {
     authStatus.value = AuthStatus.Unauthenticated;
     idUser.value = '';
     token.value = '';
+
+    disconnect();
     return false;
   };
   const login = async (email: string, password: string) => {
@@ -27,6 +32,8 @@ export const useAuthStore = defineStore('auth', () => {
       idUser.value = loginResp.idUser;
       token.value = loginResp.token;
       authStatus.value = AuthStatus.Authenticated;
+
+      connect(token.value);
       return true;
     } catch (error) {
       return logout();

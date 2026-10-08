@@ -1,21 +1,23 @@
 <template>
   <dialog class="modal" :open="props.open">
-    <div class="modal-box flex flex-col items-center">
-      <h3 class="text-lg font-bold">Log In</h3>
-      <div class="modal-action flex flex-col mt-5">
-        <form method="dialog" @submit.prevent="onLogin">
-          <button
-            @click="$emit('close')"
-            type="button"
-            class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
-          >
-            ✕
-          </button>
+    <div class="modal-box wii-modal">
+      <button
+        @click="$emit('close')"
+        type="button"
+        class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3 wii-close"
+      >
+        ✕
+      </button>
+
+      <h3 class="wii-title">Log In</h3>
+
+      <div class="modal-action mt-6 flex flex-col">
+        <form method="dialog" @submit.prevent="onLogin" class="flex flex-col gap-4">
           <input
             ref="mailInputRef"
             type="text"
             placeholder="Correo electrónico"
-            class="input input-bordered input-primary w-full flex-1"
+            class="input w-full wii-input"
             v-model="mailInputValue"
           />
 
@@ -23,36 +25,31 @@
             ref="pwdInputRef"
             type="password"
             placeholder="Contraseña"
-            class="input input-bordered input-primary w-full flex-1"
+            class="input w-full wii-input"
             v-model="pwdInputValue"
           />
-          <!-- if there is a button in form, it will close the modal -->
-          <div class="flex justify-end mt-5">
-            <button type="submit" class="btn btn-primary">Aceptar</button>
-          </div>
+
+          <button type="submit" class="btn wii-button mt-2">Aceptar</button>
         </form>
       </div>
 
-      <div class="mt-6 text-blue-500 hover:text-blue-100 text-center">
-        <button
-          @click="
-            $emit('switchToRegister');
-            $emit('close');
-          "
-        >
-          Regístrate aquí
-        </button>
-      </div>
+      <button
+        class="btn wii-redirect mt-6"
+        @click="
+          $emit('switchToRegister');
+          $emit('close');
+        "
+      >
+        Regístrate aquí
+      </button>
     </div>
   </dialog>
-
-  <!-- <div class="modal-backdrop fixed top-0 left-0 z-10 bg-black opacity-50 w-screen h-screen"></div> -->
 </template>
+
 <script lang="ts" setup>
 import { ref } from 'vue';
 import { useAuthStore } from '../store/auth.store';
 import { useToast } from 'vue-toastification';
-import { useSocket } from '@/modules/common/composables/useSocket';
 import { useQueryClient } from '@tanstack/vue-query';
 import { getUnreadCountsAction } from '@/modules/conversations/actions/get-unread-counts.action';
 
@@ -69,7 +66,6 @@ const emits = defineEmits<{
 }>();
 
 const authStore = useAuthStore();
-const { connect } = useSocket();
 const toast = useToast();
 const queryClient = useQueryClient();
 
@@ -77,27 +73,6 @@ const mailInputValue = ref('');
 const pwdInputValue = ref('');
 const mailInputRef = ref<HTMLInputElement | null>(null);
 const pwdInputRef = ref<HTMLInputElement | null>(null);
-
-// const submitValues = () => {
-//   if (!mailInputValue.value) {
-//     //foco en el elemento
-//     mailInputRef.value?.focus();
-//     return;
-//   }
-
-//   if (!pwdInputValue.value) {
-//     pwdInputRef.value?.focus();
-//     return;
-//   }
-//   emits('values', {
-//     mail: mailInputValue.value.trim(),
-//     pwd: pwdInputValue.value.trim(),
-//   });
-//   emits('close');
-
-//   mailInputValue.value = '';
-//   pwdInputValue.value = '';
-// };
 
 const onLogin = async () => {
   if (!mailInputValue.value) {
@@ -114,8 +89,6 @@ const onLogin = async () => {
   const ok = await authStore.login(mailInputValue.value, pwdInputValue.value);
 
   if (ok) {
-    connect(authStore.token);
-
     await queryClient.fetchQuery({
       queryKey: ['unreadCounts'],
       queryFn: () => getUnreadCountsAction(),
