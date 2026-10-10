@@ -7,16 +7,21 @@ import {
   JoinColumn,
   ManyToOne,
   PrimaryColumn,
+  PrimaryGeneratedColumn,
 } from 'typeorm';
 import { User } from '../../auth/entities/user.entity';
+import { ConversationRequestStatus } from '../interfaces/conversation-requests-status.controller.enum';
 
 @Entity({ name: 'conversation_requests' })
 @Check(`"idUserSender" != "idUserReceiver"`)
 export class ConversationRequest {
-  @PrimaryColumn('text')
+  @PrimaryGeneratedColumn('uuid')
+  idConversationRequest: string;
+
+  @Column('text')
   idUserSender: string;
 
-  @PrimaryColumn('text')
+  @Column('text')
   idUserReceiver: string;
 
   @CreateDateColumn({ type: 'timestamp' })
@@ -27,6 +32,13 @@ export class ConversationRequest {
 
   @Column('text')
   reqMessage: string;
+
+  @Column({
+    type: 'enum',
+    enum: ConversationRequestStatus,
+    default: ConversationRequestStatus.PENDING,
+  })
+  reqStatus: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'idUserSender' })

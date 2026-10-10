@@ -28,7 +28,7 @@
             </span>
 
             <span class="wii-request-time">
-              {{ timeLeft(req.expiresAt) }}
+              {{ `${timeLeft(req.expiresAt)} ⏱️` }}
             </span>
           </div>
 

@@ -13,7 +13,7 @@
         <img
           :src="props.otherUser.photoUrl ?? placeholder"
           :alt="props.otherUser.fullName"
-          class="h-[10vh] w-[10vh] rounded-full"
+          class="flex-0 h-[10vh] w-[10vh] rounded-full object-cover"
         />
 
         <h3 class="wii-title flex-1 text-left text-xl">

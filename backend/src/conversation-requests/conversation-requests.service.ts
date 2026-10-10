@@ -1,12 +1,13 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { CreateConversationRequestDto } from './dto/create-conversation-request.dto';
-import { MoreThan, Repository } from 'typeorm';
+import { In, MoreThan, Repository } from 'typeorm';
 import { ConversationRequest } from './entities/conversation-request.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from '../auth/entities/user.entity';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ConversationRequestInfo, UserReceiverInfo } from '@murmuriWebApp/shared/src/index';
 import { Photo } from '../photos/entities/photo.entity';
+import { ConversationRequestStatus } from './interfaces/conversation-requests-status.controller.enum';
 
 @Injectable()
 export class ConversationRequestsService {
@@ -57,21 +58,33 @@ export class ConversationRequestsService {
     await this.conversationRequestRepository.save(newConversationRequest);
 
     //ADEMÁS COMPROBAMOS QUE NO HAYA UN REQUEST DEL OTRO USUARIO A ESTE, EN CUYO CASO EMITIMOS EVENTO MATCH
-    const isMatch = await this.conversationRequestRepository.find({
+    const isMatch = await this.conversationRequestRepository.findOne({
       where: {
         idUserReceiver: id_user,
         idUserSender: idUserReceiver,
-        expiresAt: MoreThan(actualDate),
+        reqStatus: ConversationRequestStatus.PENDING,
       },
     });
 
-    if (isMatch.length > 0) this.eventEmitter.emit('isMatch', { id_user, idUserReceiver });
+    if (isMatch) {
+      this.conversationRequestRepository.update(
+        {
+          idConversationRequest: In([
+            newConversationRequest.idConversationRequest,
+            isMatch.idConversationRequest,
+          ]),
+        },
+        { reqStatus: ConversationRequestStatus.MATCHED },
+      );
+      this.eventEmitter.emit('isMatch', { id_user, idUserReceiver });
+    }
     return newConversationRequest;
   }
 
   async findAll(id_user: string): Promise<ConversationRequestInfo[]> {
     const existingRequests = await this.conversationRequestRepository.findBy({
       idUserSender: id_user,
+      reqStatus: ConversationRequestStatus.PENDING,
     });
 
     return Promise.all(
