@@ -42,7 +42,7 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query';
 import { getConversationsAction } from '../actions/get-conversations.action';
-import placeholder from '@/assets/blue-background.jpg';
+import placeholder from '@/assets/placeholders/profile-picture-placeholder.png';
 import { getUnreadCountsAction } from '../actions/get-unread-counts.action';
 import type { ConversationInfo } from '@murmuriWebApp/shared/src/index';
 

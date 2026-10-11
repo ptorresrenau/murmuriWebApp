@@ -68,7 +68,7 @@ import { getConversationMessagesAction } from '../actions/get-conversation-messa
 import { markMessagesAsreadAction } from '../actions/mark-messages-asread';
 import { ref, watch } from 'vue';
 import type { ConversationInfo } from '@murmuriWebApp/shared/src/index';
-import placeholder from '@/assets/blue-background.jpg';
+import placeholder from '@/assets//placeholders/profile-picture-placeholder.png';
 
 interface Props {
   open: boolean;

@@ -49,18 +49,6 @@ export class MessagesWsGateway {
 
   @SubscribeMessage('message-from-client')
   handleMessageFromClient(client: Socket, payload: NewMessageDto) {
-    //Emite solo al cliente
-    // client.emit('message-from-server', {
-    //   fullname: 'Soy yo',
-    //   message: payload.message || 'No hay msg'
-    // })
-
-    //Emite a todos menos al cliente
-    // client.broadcast.emit('message-from-server', {
-    //   fullname: 'Soy yo',
-    //   message: payload.message || 'No hay msg'
-    // })
-
     this.wss.emit('message-from-server', {
       fullName: this.messagesWsService.getUserFullName(client.id),
       message: payload.message || 'no message',

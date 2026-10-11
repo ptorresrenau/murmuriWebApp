@@ -104,7 +104,8 @@ const onRegister = async () => {
   );
 
   if (ok) {
-    emits('close');
+    toast.info('Usuario creado correctamente');
+    emits('switchToLogin');
   } else {
     toast.error('Algo ha ido mal');
   }

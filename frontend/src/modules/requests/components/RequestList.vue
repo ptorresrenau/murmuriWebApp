@@ -44,7 +44,7 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query';
 import { getRequestsAction } from '../actions/get-requests.action';
-import placeholder from '@/assets/blue-background.jpg';
+import placeholder from '@/assets/placeholders/profile-picture-placeholder.png';
 
 const {
   data: requests,

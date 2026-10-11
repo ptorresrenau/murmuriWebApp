@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { CreateConversationRequestDto } from './dto/create-conversation-request.dto';
-import { In, MoreThan, Repository } from 'typeorm';
+import { In, MoreThan, LessThan, Repository } from 'typeorm';
 import { ConversationRequest } from './entities/conversation-request.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from '../auth/entities/user.entity';
@@ -8,6 +8,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ConversationRequestInfo, UserReceiverInfo } from '@murmuriWebApp/shared/src/index';
 import { Photo } from '../photos/entities/photo.entity';
 import { ConversationRequestStatus } from './interfaces/conversation-requests-status.controller.enum';
+import { Cron, CronExpression } from '@nestjs/schedule';
 
 @Injectable()
 export class ConversationRequestsService {
@@ -110,6 +111,18 @@ export class ConversationRequestsService {
     );
   }
 
+  @Cron(CronExpression.EVERY_8_HOURS)
+  async marcExpiredRequests() {
+    await this.conversationRequestRepository.update(
+      {
+        reqStatus: ConversationRequestStatus.PENDING,
+        expiresAt: LessThan(new Date()),
+      },
+      {
+        reqStatus: ConversationRequestStatus.EXPIRED,
+      },
+    );
+  }
   // remove(id: number) {
   //   return `This action removes a #${id} conversationRequest`;
   // }

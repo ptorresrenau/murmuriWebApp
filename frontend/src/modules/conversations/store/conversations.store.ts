@@ -1,4 +1,4 @@
-import type { ConversationMessage } from '@murmuriWebApp/shared';
+import type { ConversationInfo, ConversationMessage } from '@murmuriWebApp/shared';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { sendConversationMessageAction } from '../actions/send-conversation-message';
@@ -56,6 +56,13 @@ export const useConversationsStore = defineStore('conversations', () => {
     }
   };
 
+  const receiveConversation = (newConversation: ConversationInfo) => {
+    queryClient.setQueryData(['myConversation'], (old: ConversationInfo[] = []) => [
+      ...old,
+      newConversation,
+    ]);
+  };
+
   const closeConversation = () => {
     activeConversationId.value = null;
   };
@@ -68,6 +75,7 @@ export const useConversationsStore = defineStore('conversations', () => {
     setActiveConversation,
     addMessage,
     receiveMessage,
+    receiveConversation,
     closeConversation,
   };
 });

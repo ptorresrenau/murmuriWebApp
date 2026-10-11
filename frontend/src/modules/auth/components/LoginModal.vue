@@ -89,11 +89,14 @@ const onLogin = async () => {
   const ok = await authStore.login(mailInputValue.value, pwdInputValue.value);
 
   if (ok) {
-    await queryClient.fetchQuery({
+    const unreadCounts = await queryClient.fetchQuery({
       queryKey: ['unreadCounts'],
       queryFn: () => getUnreadCountsAction(),
     });
 
+    if (unreadCounts.value) {
+      toast.info('Tienes mensajes sin leer');
+    }
     emits('close');
   } else {
     toast.error('Mail or pwd are incorrect');
