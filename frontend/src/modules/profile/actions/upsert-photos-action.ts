@@ -1,8 +1,5 @@
 import { murmuriApi } from '@/api/murmuriApi';
-import type {
-  Photo,
-  PublicProfile,
-} from '@murmuriWebApp/shared/src/interfaces/public-profile.interface';
+import type { Photo } from '@murmuriWebApp/shared/src/interfaces/public-profile.interface';
 import { isAxiosError } from 'axios';
 
 export const upsertPhotosAction = async (position: number, file: File): Promise<string> => {
