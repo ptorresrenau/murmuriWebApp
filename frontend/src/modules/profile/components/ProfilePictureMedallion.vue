@@ -9,11 +9,14 @@
     </figure>
 
     <button
-      v-if="props.editable"
+      v-if="props.editable && !props.loading"
       class="absolute inset-0 z-20 flex items-center justify-center rounded-full bg-black/50 text-4xl text-white opacity-0 transition group-hover:opacity-100"
       @click="emits('edit', 0)"
     >
       +
+    </button>
+    <button v-if="props.loading" class="wii-banner-loading" @click="emits('edit', 0)">
+      <span class="loading loading-spinner loading-lg text-primary" />
     </button>
   </div>
 </template>
@@ -23,6 +26,7 @@ import profilePicturePlaceholder from '@/assets/placeholders/profile-picture-pla
 interface Props {
   profilePictureSrc?: string;
   editable?: boolean;
+  loading?: boolean;
 }
 
 const emits = defineEmits<{

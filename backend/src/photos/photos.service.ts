@@ -113,10 +113,26 @@ export class PhotosService {
     if (existingPhotoInUser) {
       const id_photo = existingPhotoInUser.id_photo;
 
+      let newUrl: string;
       try {
-        await this.uploadFromBuffer(newPhotoFile.buffer, id_photo);
+        const response = await this.uploadFromBuffer(newPhotoFile.buffer, id_photo);
+        newUrl = response.secure_url;
       } catch (error) {
         this.logger.error(`Cloudinary updating failed for user ${id_user}`, error);
+        throw new InternalServerErrorException('Error updating photo');
+      }
+
+      try {
+        await this.photoRepository.update(
+          {
+            id_photo,
+          },
+          { url: newUrl },
+        );
+      } catch (error) {
+        this.logger.error(`DB save updating photo ${id_photo}`, error);
+        // Intentar borrar de Cloudinary para no dejar huérfanos
+        await cloudinary.uploader.destroy(id_photo).catch(() => {});
         throw new InternalServerErrorException('Error updating photo');
       }
 

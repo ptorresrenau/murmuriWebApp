@@ -37,7 +37,7 @@ export function useMyProfile(idUser: string) {
     })),
   );
 
-  const { mutate: upsertPhoto } = useMutation({
+  const { mutate: upsertPhoto, isPending: isUploadingPhoto } = useMutation({
     mutationFn: ({ file, position }: { file: File; position: number }) =>
       upsertPhotosAction(position, file),
     onSuccess: () => {
@@ -95,6 +95,7 @@ export function useMyProfile(idUser: string) {
     profilePicture,
     profileBannerPictures,
     positionToEdit,
+    isUploadingPhoto,
     onFileSelected,
     upsertPhoto,
     updateFullName,

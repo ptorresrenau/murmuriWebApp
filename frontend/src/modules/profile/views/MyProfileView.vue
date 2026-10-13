@@ -45,7 +45,12 @@
 
         <!-- DERECHA: fotos + conversaciones -->
         <div class="flex flex-col gap-8">
-          <ProfilePictureBanner :photos="profileBannerPictures" editable @edit="openFilePicker" />
+          <ProfilePictureBanner
+            :photos="profileBannerPictures"
+            editable
+            :loading="isUploadingPhoto"
+            @edit="openFilePicker"
+          />
 
           <section>
             <ConversationList @open-conversation="openConversation" />
@@ -92,6 +97,7 @@ const {
   profilePicture,
   profileBannerPictures,
   positionToEdit,
+  isUploadingPhoto,
   onFileSelected,
   updateFullName,
   saveInterests,

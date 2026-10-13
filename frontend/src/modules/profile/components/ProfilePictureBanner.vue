@@ -16,7 +16,12 @@
             :src="photos.find((p) => p.position === pos)?.url ?? placeholder"
             class="h-full w-full object- object-top"
           />
-          <button v-if="editable" class="wii-banner-edit" @click="emits('edit', pos)">+</button>
+          <button v-if="editable && !loading" class="wii-banner-edit" @click="emits('edit', pos)">
+            +
+          </button>
+          <button v-if="loading" class="wii-banner-loading">
+            <span class="loading loading-spinner loading-lg text-primary" />
+          </button>
         </div>
       </div>
 
@@ -26,7 +31,12 @@
           :src="photos.find((p) => p.position === 3)?.url ?? placeholder"
           class="h-full w-full object-cover"
         />
-        <button v-if="editable" class="wii-banner-edit" @click="emits('edit', 3)">+</button>
+        <button v-if="editable && !loading" class="wii-banner-edit" @click="emits('edit', 3)">
+          +
+        </button>
+        <button v-if="loading" class="wii-banner-loading">
+          <span class="loading loading-spinner loading-lg text-primary" />
+        </button>
       </div>
     </div>
   </div>
@@ -36,7 +46,7 @@
 import placeholder from '@/assets/placeholders/banner-picture-placeholder.jpg';
 import type { Photo } from '@murmuriWebApp/shared/src/interfaces/public-profile.interface';
 
-defineProps<{ photos: Photo[]; editable?: boolean }>();
+defineProps<{ photos: Photo[]; editable?: boolean; loading?: boolean }>();
 
 const emits = defineEmits<{
   edit: [position: number];
