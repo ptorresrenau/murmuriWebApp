@@ -6,7 +6,6 @@ import {
   OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { Product } from '../../products/entities';
 import { Photo } from '../../photos/entities/photo.entity';
 import { Interest } from '../../interests/entities/interest.entity';
 import { ConversationRequest } from '../../conversation-requests/entities/conversation-request.entity';
@@ -41,9 +40,6 @@ export class User {
 
   @Column('text', { nullable: true })
   audio: string;
-
-  @OneToMany(() => Product, (product) => product.user)
-  product: Product;
 
   @OneToMany(() => Photo, (photo) => photo.user)
   photo: Photo[];
