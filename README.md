@@ -43,6 +43,10 @@ Los mensajes se reciben en tiempo real a través de WebSockets.
    docker compose up -d
    ```
 
+   Los datos se guardan en la carpeta `postgres/` de la raíz del repositorio.
+   Si ya tenías una carpeta de datos en otra ubicación, muévela allí (o
+   ajusta la ruta del volumen en `docker-compose.yaml`).
+
 4. Arrancar la API y el frontend (dos procesos independientes):
 
    ```bash
