@@ -1,0 +1,10 @@
+{
+  "name": "murmuri-webapp",
+  "version": "0.0.1",
+  "private": true,
+  "workspaces": [
+    "apps/api-server",
+    "apps/web-app",
+    "packages/shared"
+  ]
+}
