@@ -2,6 +2,9 @@ node_modules/
 dist/
 coverage/
 
+postgres/
+
+
 # TypeScript incremental builds
 *.tsbuildinfo
 
