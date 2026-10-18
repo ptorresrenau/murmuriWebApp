@@ -30,7 +30,6 @@ jobs:
 
       - name: Test api-server
         run: echo "No tests for api-server yet"
-      #   run: npm test --workspace=api-server
 
       - name: Build api-server
         run: npm run build --workspace=api-server
