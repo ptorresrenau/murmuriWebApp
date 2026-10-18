@@ -1,0 +1,81 @@
+import type { ConversationInfo, ConversationMessage } from '@murmuriWebApp/shared';
+import { defineStore } from 'pinia';
+import { ref } from 'vue';
+import { sendConversationMessageAction } from '../actions/send-conversation-message';
+import { useToast } from 'vue-toastification';
+import { useQueryClient } from '@tanstack/vue-query';
+
+export const useConversationsStore = defineStore('conversations', () => {
+  const activeConversationId = ref<string | null>(null);
+  const unreadCounts = ref<Record<string, number>>({});
+
+  const queryClient = useQueryClient();
+
+  const openConversation = (conversationId: string, _initialMessages: ConversationMessage[]) => {
+    activeConversationId.value = conversationId;
+
+    unreadCounts.value[conversationId] = 0;
+  };
+
+  const setActiveConversation = (conversationId: string) => {
+    activeConversationId.value = conversationId;
+    unreadCounts.value[conversationId] = 0;
+  };
+
+  const addMessage = async (conversationId: string, messageContent: string) => {
+    try {
+      const newMessage = await sendConversationMessageAction(conversationId, messageContent);
+
+      queryClient.setQueryData(
+        ['conversation', conversationId],
+        (old: ConversationMessage[] = []) => [...old, newMessage],
+      );
+    } catch (error) {
+      useToast().error(error);
+    }
+  };
+
+  const receiveMessage = (message: ConversationMessage) => {
+    const existingMessages = queryClient.getQueryData<ConversationMessage[]>([
+      'conversation',
+      message.idConversation,
+    ]);
+
+    if (existingMessages) {
+      queryClient.setQueryData(
+        ['conversation', message.idConversation],
+        (old: ConversationMessage[] = []) => [...old, message],
+      );
+    }
+
+    if (message.idConversation !== activeConversationId.value) {
+      queryClient.setQueryData(['unreadCounts'], (old: Record<string, number> = {}) => ({
+        ...old,
+        [message.idConversation]: (old[message.idConversation] ?? 0) + 1,
+      }));
+    }
+  };
+
+  const receiveConversation = (newConversation: ConversationInfo) => {
+    queryClient.setQueryData(['myConversation'], (old: ConversationInfo[] = []) => [
+      ...old,
+      newConversation,
+    ]);
+  };
+
+  const closeConversation = () => {
+    activeConversationId.value = null;
+  };
+
+  return {
+    activeConversationId,
+    unreadCounts,
+
+    openConversation,
+    setActiveConversation,
+    addMessage,
+    receiveMessage,
+    receiveConversation,
+    closeConversation,
+  };
+});

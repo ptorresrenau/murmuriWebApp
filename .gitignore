@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+
+postgres/
+
+
+# TypeScript incremental builds
+*.tsbuildinfo
+
+# Local environment files (each app keeps its own, gitignored)
+.env
+.env.local
+.env.*.local
