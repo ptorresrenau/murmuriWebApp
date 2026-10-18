@@ -42,16 +42,10 @@ export class User {
   audio: string;
 
   @OneToMany(() => Photo, (photo) => photo.user)
-  photo: Photo[];
+  photos: Photo[];
 
   @OneToMany(() => Interest, (interest) => interest.user)
-  interest: Interest[];
-
-  @OneToMany(() => ConversationRequest, (request) => request.sender)
-  sentRequests: ConversationRequest[];
-
-  @OneToMany(() => ConversationRequest, (request) => request.receiver)
-  receivedRequests: ConversationRequest[];
+  interests: Interest[];
 
   @BeforeInsert()
   checkFieldsBeforeInsert() {

@@ -7,7 +7,7 @@ import { User } from '../auth/entities/user.entity';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ConversationRequestInfo, UserReceiverInfo } from '@murmuriWebApp/shared';
 import { Photo } from '../photos/entities/photo.entity';
-import { ConversationRequestStatus } from './interfaces/conversation-requests-status.controller.enum';
+import { ConversationRequestStatus } from './interfaces/conversation-requests-status.enum';
 import { Cron, CronExpression } from '@nestjs/schedule';
 
 @Injectable()

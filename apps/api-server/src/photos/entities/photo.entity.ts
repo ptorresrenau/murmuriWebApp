@@ -1,6 +1,5 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Unique } from 'typeorm';
 import { User } from '../../auth/entities/user.entity';
-import { Max, Min } from 'class-validator';
 
 @Entity({ name: 'photos' })
 @Unique(['id_user', 'position'])
@@ -16,8 +15,6 @@ export class Photo {
   user: User;
 
   @Column('int')
-  @Min(0)
-  @Max(3)
   position: number;
 
   @Column('text')

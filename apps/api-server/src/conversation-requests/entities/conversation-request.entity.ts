@@ -6,11 +6,10 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
-  PrimaryColumn,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { User } from '../../auth/entities/user.entity';
-import { ConversationRequestStatus } from '../interfaces/conversation-requests-status.controller.enum';
+import { ConversationRequestStatus } from '../interfaces/conversation-requests-status.enum';
 
 @Entity({ name: 'conversation_requests' })
 @Check(`"idUserSender" != "idUserReceiver"`)
@@ -50,8 +49,7 @@ export class ConversationRequest {
 
   @BeforeInsert()
   addExpirationDate() {
-    const actualDate = this.sentAt || new Date();
-    const futureDate = new Date(actualDate);
+    const futureDate = new Date();
 
     futureDate.setDate(futureDate.getDate() + 5);
 
