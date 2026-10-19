@@ -1,12 +1,8 @@
-export interface Photo {
-  position: number;
-  url: string;
-}
+import type { Photo } from "./photo.interface";
 
 export interface PublicProfile {
   id_user: string;
   fullName: string;
-  audio: string;
   interests: string[];
   photos: Photo[];
 }

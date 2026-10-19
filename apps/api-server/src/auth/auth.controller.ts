@@ -22,28 +22,28 @@ import { UserRoleGuard } from './guards/user-role-guard/user-role.guard';
 import { RoleProtected } from './decorators/role-protected.decorator';
 import { ValidRoles } from './interfaces/valid-roels';
 import { Auth } from './decorators/auth.decorator';
+import { AuthResponse, PublicProfile } from '@murmuriWebApp/shared';
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
-  createUser(@Body() createUserDto: CreateUserDto) {
+  createUser(@Body() createUserDto: CreateUserDto): Promise<AuthResponse> {
     return this.authService.create(createUserDto);
   }
 
   @Post('login')
-  loginUser(@Body() loginUserDto: LoginUserDto) {
+  loginUser(@Body() loginUserDto: LoginUserDto): Promise<AuthResponse> {
     return this.authService.login(loginUserDto);
   }
 
   @Get('check-status')
   @Auth()
-  checkAuthStatus(@GetUser() user: User) {
+  checkAuthStatus(@GetUser() user: User): Promise<AuthResponse> {
     return this.authService.checkAuthStatus(user);
   }
 
-  //TO DO: update User (solo nombre y audio)
   @Post()
   @Auth()
   updateFullName(@GetUser() user: User, @Body('fullName') newFullName: string) {
@@ -51,7 +51,7 @@ export class AuthController {
   }
 
   @Get('public/:id_user')
-  getPublicProfile(@Param('id_user', ParseUUIDPipe) id_user: string) {
+  getPublicProfile(@Param('id_user', ParseUUIDPipe) id_user: string): Promise<PublicProfile> {
     return this.authService.getPublicProfile(id_user);
   }
   @Get('private')

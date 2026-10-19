@@ -38,9 +38,6 @@ export class User {
   })
   role: string;
 
-  @Column('text', { nullable: true })
-  audio: string;
-
   @OneToMany(() => Photo, (photo) => photo.user)
   photos: Photo[];
 

@@ -1,5 +1,5 @@
 import { murmuriApi } from '@/api/murmuriApi';
-import type { AuthResponse } from '../interfaces/auth.response';
+import type { AuthResponse } from '@murmuriWebApp/shared';
 import { isAxiosError } from 'axios';
 
 interface RegisterError {
@@ -31,12 +31,12 @@ export const registerAction = async (
       token: data.token,
     };
   } catch (error) {
-    if (isAxiosError(error) && error.response?.status === 401) {
+    if (isAxiosError(error) && error.response?.status === 400) {
       return {
         ok: false,
-        message: 'Correo ya registrado',
+        message: error.response.data.message,
       };
     }
-    throw new Error('No se puedo realizar la petición');
+    throw new Error('Request could not be processed');
   }
 };
