@@ -7,7 +7,7 @@ export class Photo {
   @PrimaryGeneratedColumn('uuid')
   id_photo: string;
 
-  @Column('text')
+  @Column('uuid')
   id_user: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })

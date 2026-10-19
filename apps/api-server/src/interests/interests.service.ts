@@ -3,6 +3,7 @@ import { CreateInterestDto } from './dto/create-interest.dto';
 import { In, Repository } from 'typeorm';
 import { Interest } from './entities/interest.entity';
 import { InjectRepository } from '@nestjs/typeorm';
+import { MAX_INTERESTS } from '../common/constants/api-server.constants';
 
 @Injectable()
 export class InterestsService {
@@ -12,13 +13,22 @@ export class InterestsService {
   ) {}
   async create(id_user: string, createInterestDto: CreateInterestDto) {
     const { interests } = createInterestDto;
+    const currentInterests = await this.findAll(id_user);
+
+    if (currentInterests.interests.length + interests.length > MAX_INTERESTS) {
+      throw new InternalServerErrorException(
+        `You can only have a maximum of ${MAX_INTERESTS} interests.`,
+      );
+    }
+
+    const cleanedInterests = interests.map((interest) => interest.trim().toLowerCase());
     try {
       await this.interestRepository
         .createQueryBuilder()
         .insert()
         .into(Interest)
         .values(
-          interests.map((interest) => {
+          cleanedInterests.map((interest) => {
             return { id_user, interest };
           }),
         )

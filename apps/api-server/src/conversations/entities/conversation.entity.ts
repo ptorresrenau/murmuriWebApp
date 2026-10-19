@@ -1,18 +1,19 @@
 import {
   BeforeInsert,
+  Check,
   Column,
   Entity,
   JoinColumn,
   ManyToOne,
-  OneToMany,
   PrimaryGeneratedColumn,
   Unique,
 } from 'typeorm';
 import { User } from '../../auth/entities/user.entity';
-import { Message } from '../../messages/entities/message.entity';
+import { CONVERSATION_EXPIRY_DAYS } from '../../common/constants/api-server.constants';
 
 @Entity({ name: 'conversations' })
 @Unique(['idUserMin', 'idUserMax'])
+@Check(`"idUserMin" != "idUserMax"`)
 export class Conversation {
   @PrimaryGeneratedColumn('uuid')
   idConversation: string;
@@ -46,7 +47,7 @@ export class Conversation {
   @BeforeInsert()
   addExpirationDate() {
     const futureDate = new Date();
-    futureDate.setDate(futureDate.getDate() + 5);
+    futureDate.setDate(futureDate.getDate() + CONVERSATION_EXPIRY_DAYS);
     this.expiresAt = futureDate;
   }
 }

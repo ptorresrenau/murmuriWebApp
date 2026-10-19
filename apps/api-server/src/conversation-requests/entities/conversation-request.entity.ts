@@ -10,6 +10,7 @@ import {
 } from 'typeorm';
 import { User } from '../../auth/entities/user.entity';
 import { ConversationRequestStatus } from '../interfaces/conversation-requests-status.enum';
+import { REQUEST_EXPIRY_DAYS } from '../../common/constants/api-server.constants';
 
 @Entity({ name: 'conversation_requests' })
 @Check(`"idUserSender" != "idUserReceiver"`)
@@ -17,10 +18,10 @@ export class ConversationRequest {
   @PrimaryGeneratedColumn('uuid')
   idConversationRequest: string;
 
-  @Column('text')
+  @Column('uuid')
   idUserSender: string;
 
-  @Column('text')
+  @Column('uuid')
   idUserReceiver: string;
 
   @CreateDateColumn({ type: 'timestamp' })
@@ -37,7 +38,7 @@ export class ConversationRequest {
     enum: ConversationRequestStatus,
     default: ConversationRequestStatus.PENDING,
   })
-  reqStatus: string;
+  reqStatus: ConversationRequestStatus;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'idUserSender' })
@@ -51,7 +52,7 @@ export class ConversationRequest {
   addExpirationDate() {
     const futureDate = new Date();
 
-    futureDate.setDate(futureDate.getDate() + 5);
+    futureDate.setDate(futureDate.getDate() + REQUEST_EXPIRY_DAYS);
 
     this.expiresAt = futureDate;
   }
