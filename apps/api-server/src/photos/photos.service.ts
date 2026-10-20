@@ -14,18 +14,15 @@ import { join } from 'path';
 import { existsSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { ConfigService } from '@nestjs/config';
 import { v2 as cloudinary, UploadApiResponse, UploadApiErrorResponse } from 'cloudinary';
+import { PhotoResponse } from '@murmuriWebApp/shared';
 
 @Injectable()
 export class PhotosService {
-  private readonly logger = new Logger(PhotosService.name);
-
   constructor(
     @InjectRepository(Photo)
     private readonly photoRepository: Repository<Photo>,
     private readonly configService: ConfigService,
   ) {
-    const secret = configService.get('CLOUDINARY_API_SECRET');
-    console.log('Secret loaded:', !!secret);
     cloudinary.config({
       cloud_name: configService.get('CLOUDINARY_CLOUD_NAME'),
       api_key: configService.get('CLOUDINARY_API_KEY'),
@@ -47,7 +44,11 @@ export class PhotosService {
     });
   }
 
-  async create(id_user: string, createPhotoDto: CreatePhotoDto, photoFile: Express.Multer.File) {
+  async create(
+    id_user: string,
+    createPhotoDto: CreatePhotoDto,
+    photoFile: Express.Multer.File,
+  ): Promise<PhotoResponse> {
     const { position } = createPhotoDto;
     const existingPhoto = await this.photoRepository.findOneBy({
       id_user,
@@ -64,7 +65,6 @@ export class PhotosService {
       const result = await this.uploadFromBuffer(photoFile.buffer, idPhoto);
       url = result.secure_url;
     } catch (error) {
-      this.logger.error(`Cloudinary upload failed for user ${id_user}`, error);
       throw new InternalServerErrorException('Error uploading photo');
     }
 
@@ -76,38 +76,31 @@ export class PhotosService {
         url,
       });
       await this.photoRepository.save(newPhoto);
-      return { url: newPhoto.url };
+      return {
+        position: newPhoto.position,
+        url: newPhoto.url,
+      };
     } catch (error) {
-      this.logger.error(`DB save failed for photo ${idPhoto}`, error);
-      // Intentar borrar de Cloudinary para no dejar huérfanos
       await cloudinary.uploader.destroy(idPhoto).catch(() => {});
       throw new InternalServerErrorException('Error saving photo');
     }
   }
 
-  async getStaticPhoto(photoName: string) {
-    const path = join(__dirname, '../../static/photos', photoName);
-    const id_photo = photoName.split('.')[0];
-
-    const photo = await this.photoRepository.findOneBy({ id_photo });
-    if (!photo) throw new NotFoundException(`The user has no photo ${photoName}`);
-
-    if (!existsSync(path)) throw new NotFoundException('Photo file not found');
-
-    return { path, mimeType: `image/${photoName.split('.')[1]}` };
-  }
-
-  async findUserPhotos(id_user: string) {
+  async findUserPhotos(id_user: string): Promise<PhotoResponse[]> {
     const queryBuilder = this.photoRepository.createQueryBuilder('photos');
     const userPhotos = await queryBuilder
-      .select(['photos.position', 'photos.id_photo', 'photos.url'])
-      .where('id_user =:id_user', { id_user })
+      .select(['photos.position', 'photos.url'])
+      .where('photos.id_user =:id_user', { id_user })
       .getRawMany();
 
-    return userPhotos;
+    return userPhotos.map((photo) => ({ position: photo.position, url: photo.url }));
   }
 
-  async update(id_user: string, position: number, newPhotoFile: Express.Multer.File) {
+  async update(
+    id_user: string,
+    position: number,
+    newPhotoFile: Express.Multer.File,
+  ): Promise<PhotoResponse> {
     const existingPhotoInUser = await this.photoRepository.findOneBy({ id_user, position });
 
     if (existingPhotoInUser) {
@@ -118,7 +111,6 @@ export class PhotosService {
         const response = await this.uploadFromBuffer(newPhotoFile.buffer, id_photo);
         newUrl = response.secure_url;
       } catch (error) {
-        this.logger.error(`Cloudinary updating failed for user ${id_user}`, error);
         throw new InternalServerErrorException('Error updating photo');
       }
 
@@ -130,36 +122,25 @@ export class PhotosService {
           { url: newUrl },
         );
       } catch (error) {
-        this.logger.error(`DB save updating photo ${id_photo}`, error);
-        // Intentar borrar de Cloudinary para no dejar huérfanos
         await cloudinary.uploader.destroy(id_photo).catch(() => {});
         throw new InternalServerErrorException('Error updating photo');
       }
 
-      return existingPhotoInUser;
+      return { position: existingPhotoInUser.position, url: existingPhotoInUser.url };
     } else {
       return await this.create(id_user, { position }, newPhotoFile);
     }
   }
 
-  async remove(id_user: string, id_photo: string) {
-    const userPhotos = await this.findUserPhotos(id_user);
+  async remove(id_user: string, id_photo: string): Promise<void> {
+    const existingPhotoInUser = await this.photoRepository.findOne({
+      where: [{ id_user }, { id_photo }],
+    });
 
-    const existingPhotoInUser = userPhotos.some((photo) => photo.photos_id_photo === id_photo);
-    if (existingPhotoInUser) {
-      const staticPath = join(__dirname, '../../static/photos');
+    if (!existingPhotoInUser) throw new NotFoundException('Photo not found');
 
-      try {
-        await this.photoRepository.delete({ id_photo });
+    await cloudinary.uploader.destroy(id_photo);
 
-        const oldFiles = readdirSync(staticPath).filter((f) => f.startsWith(id_photo));
-        oldFiles.forEach((f) => unlinkSync(join(staticPath, f)));
-        return { response: 'Photo deleted' };
-      } catch (error) {
-        throw new InternalServerErrorException(error);
-      }
-    } else {
-      throw new BadRequestException('This user has not a photo with this id that can be removed');
-    }
+    await this.photoRepository.remove(existingPhotoInUser);
   }
 }

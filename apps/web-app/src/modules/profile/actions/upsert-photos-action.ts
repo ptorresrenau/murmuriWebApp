@@ -1,5 +1,5 @@
 import { murmuriApi } from '@/api/murmuriApi';
-import type { Photo } from '@murmuriWebApp/shared';
+import type { PhotoResponse } from '@murmuriWebApp/shared';
 import { isAxiosError } from 'axios';
 
 export const upsertPhotosAction = async (position: number, file: File): Promise<string> => {
@@ -8,7 +8,7 @@ export const upsertPhotosAction = async (position: number, file: File): Promise<
   formData.append('position', String(position));
 
   try {
-    const { data } = await murmuriApi.patch<Photo>(`/photos`, formData);
+    const { data } = await murmuriApi.patch<PhotoResponse>(`/photos`, formData);
     return data.url;
   } catch (error) {
     if (isAxiosError(error)) {

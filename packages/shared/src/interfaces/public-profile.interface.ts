@@ -1,8 +1,8 @@
-import type { Photo } from "./photo.interface";
+import type { PhotoResponse } from "./photo-response.interface";
 
 export interface PublicProfile {
   id_user: string;
   fullName: string;
   interests: string[];
-  photos: Photo[];
+  photos: PhotoResponse[];
 }

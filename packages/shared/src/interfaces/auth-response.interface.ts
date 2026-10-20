@@ -1,10 +1,10 @@
-import type { Photo } from "./photo.interface";
+import type { PhotoResponse } from "./photo-response.interface";
 
 export interface AuthResponse {
   id_user: string;
   email: string;
   fullName: string;
   interests: string[];
-  photos: Photo[];
+  photos: PhotoResponse[];
   token: string;
 }

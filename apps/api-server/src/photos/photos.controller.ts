@@ -4,25 +4,21 @@ import {
   Post,
   Body,
   Patch,
-  Param,
   Delete,
   UploadedFile,
   UseInterceptors,
   BadRequestException,
   ParseUUIDPipe,
-  Res,
-  StreamableFile,
+  HttpCode,
 } from '@nestjs/common';
 import { PhotosService } from './photos.service';
 import { CreatePhotoDto } from './dto/create-photo.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { photoFilter, photoNamer } from './helpers/index';
-import { diskStorage, memoryStorage } from 'multer';
-import type { Response } from 'express';
+import { photoFilter } from './helpers/index';
+import { memoryStorage } from 'multer';
 import { Auth } from '../auth/decorators/auth.decorator';
 import { GetUser } from '../common/decorators/get-user.decorator';
 import { User } from '../auth/entities/user.entity';
-import { createReadStream } from 'node:fs';
 
 @Controller('photos')
 export class PhotosController {
@@ -53,14 +49,6 @@ export class PhotosController {
     return this.photosService.findUserPhotos(user.id_user);
   }
 
-  @Get(':photo_name')
-  //@Auth()
-  async findOnePhoto(@Param('photo_name') photoName: string) {
-    const { path, mimeType } = await this.photosService.getStaticPhoto(photoName);
-
-    return new StreamableFile(createReadStream(path), { type: mimeType });
-  }
-
   @Patch()
   @Auth()
   @UseInterceptors(
@@ -82,6 +70,7 @@ export class PhotosController {
 
   @Delete()
   @Auth()
+  @HttpCode(204)
   remove(@Body('id_photo', ParseUUIDPipe) id_photo: string, @GetUser() user: User) {
     return this.photosService.remove(user.id_user, id_photo);
   }
