@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, ParseUUIDPipe } from '@nestjs/common';
+import { Controller, Get, Post, Body, Delete, HttpCode } from '@nestjs/common';
 import { InterestsService } from './interests.service';
 import { CreateInterestDto } from './dto/create-interest.dto';
 import { Auth } from '../auth/decorators/auth.decorator';
@@ -11,6 +11,7 @@ export class InterestsController {
 
   @Post()
   @Auth()
+  @HttpCode(204)
   create(@Body() createInterestDto: CreateInterestDto, @GetUser() user: User) {
     return this.interestsService.create(user.id_user, createInterestDto);
   }
@@ -23,6 +24,7 @@ export class InterestsController {
 
   @Delete()
   @Auth()
+  @HttpCode(204)
   remove(@Body() createInterestDto: CreateInterestDto, @GetUser() user: User) {
     return this.interestsService.remove(user.id_user, createInterestDto);
   }

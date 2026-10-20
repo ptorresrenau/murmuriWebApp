@@ -1,16 +1,15 @@
 import { murmuriApi } from '@/api/murmuriApi';
 import { isAxiosError } from 'axios';
 
-export const removeInterestAction = async (interest: string): Promise<string> => {
+export const removeInterestAction = async (interest: string): Promise<void> => {
   try {
-    const { data } = await murmuriApi.delete<string>('/interests', {
+    await murmuriApi.delete<string>('/interests', {
       data: { interests: [interest] },
     });
-    return data;
   } catch (error) {
     if (isAxiosError(error)) {
-      throw new Error(error.response?.data?.message ?? 'Error desconocido');
+      throw new Error(error.response?.data?.message ?? 'Unknown error');
     }
-    throw error;
+    throw new Error('Request could not be processed');
   }
 };

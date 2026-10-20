@@ -1,4 +1,4 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { CreateInterestDto } from './dto/create-interest.dto';
 import { In, Repository } from 'typeorm';
 import { Interest } from './entities/interest.entity';
@@ -11,33 +11,25 @@ export class InterestsService {
     @InjectRepository(Interest)
     private readonly interestRepository: Repository<Interest>,
   ) {}
+
   async create(id_user: string, createInterestDto: CreateInterestDto) {
     const { interests } = createInterestDto;
+
     const currentInterests = await this.findAll(id_user);
 
     if (currentInterests.interests.length + interests.length > MAX_INTERESTS) {
-      throw new InternalServerErrorException(
-        `You can only have a maximum of ${MAX_INTERESTS} interests.`,
-      );
+      throw new BadRequestException(`You can only have a maximum of ${MAX_INTERESTS} interests.`);
     }
 
-    const cleanedInterests = interests.map((interest) => interest.trim().toLowerCase());
-    try {
-      await this.interestRepository
-        .createQueryBuilder()
-        .insert()
-        .into(Interest)
-        .values(
-          cleanedInterests.map((interest) => {
-            return { id_user, interest };
-          }),
-        )
-        .orIgnore()
-        .execute();
-      return 'Interests added: ' + interests;
-    } catch (error) {
-      throw new InternalServerErrorException(error);
-    }
+    const cleanedInterests = interests.map((i) => i.trim().toLowerCase());
+
+    await this.interestRepository
+      .createQueryBuilder()
+      .insert()
+      .into(Interest)
+      .values(cleanedInterests.map((interest) => ({ id_user, interest })))
+      .orIgnore()
+      .execute();
   }
 
   async findAll(id_user: string) {
@@ -49,14 +41,9 @@ export class InterestsService {
   async remove(id_user: string, createInterestDto: CreateInterestDto) {
     const { interests } = createInterestDto;
 
-    try {
-      await this.interestRepository.delete({
-        id_user,
-        interest: In(interests),
-      });
-      return `Interests removed: ${interests}`;
-    } catch (error) {
-      throw new InternalServerErrorException(error);
-    }
+    await this.interestRepository.delete({
+      id_user,
+      interest: In(interests),
+    });
   }
 }

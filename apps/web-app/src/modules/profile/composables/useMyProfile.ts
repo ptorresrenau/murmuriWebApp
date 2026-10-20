@@ -76,7 +76,6 @@ export function useMyProfile(idUser: string) {
     const added = newInterests.filter((i) => !currentInterests.includes(i));
     const removed = currentInterests.filter((i) => !newInterests.includes(i));
 
-    // Ahora llamas a tus acciones ya existentes
     for (const interest of added) {
       await addInterestAction(interest);
     }
@@ -84,7 +83,6 @@ export function useMyProfile(idUser: string) {
       await removeInterestAction(interest);
     }
 
-    // Refrescas la query para asegurar consistencia
     queryClient.invalidateQueries({ queryKey: ['myProfile', idUser] });
   };
   return {
