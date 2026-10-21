@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateConversationRequestDto } from './dto/create-conversation-request.dto';
 import { In, MoreThan, LessThan, Repository } from 'typeorm';
 import { ConversationRequest } from './entities/conversation-request.entity';
@@ -32,7 +37,7 @@ export class ConversationRequestsService {
 
     const existingReceiver = await this.userRepository.findOneBy({ id_user: idUserReceiver });
     if (!existingReceiver) {
-      throw new BadRequestException(`The user ${idUserReceiver} does not exist`);
+      throw new NotFoundException(`The user ${idUserReceiver} does not exist`);
     }
 
     const actualDate = new Date();
@@ -58,7 +63,6 @@ export class ConversationRequestsService {
     });
     await this.conversationRequestRepository.save(newConversationRequest);
 
-    //ADEMÁS COMPROBAMOS QUE NO HAYA UN REQUEST DEL OTRO USUARIO A ESTE, EN CUYO CASO EMITIMOS EVENTO MATCH
     const isMatch = await this.conversationRequestRepository.findOne({
       where: {
         idUserReceiver: id_user,
@@ -77,7 +81,14 @@ export class ConversationRequestsService {
         },
         { reqStatus: ConversationRequestStatus.MATCHED },
       );
-      this.eventEmitter.emit('isMatch', { id_user, idUserReceiver });
+      this.eventEmitter.emit('isMatch', {
+        idUserA: id_user,
+        idUserB: idUserReceiver,
+        messages: [
+          { from: id_user, content: reqMessage },
+          { from: idUserReceiver, content: isMatch.reqMessage },
+        ],
+      });
     }
     return newConversationRequest;
   }
@@ -123,7 +134,4 @@ export class ConversationRequestsService {
       },
     );
   }
-  // remove(id: number) {
-  //   return `This action removes a #${id} conversationRequest`;
-  // }
 }

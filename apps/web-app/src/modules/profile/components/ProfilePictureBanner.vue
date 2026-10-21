@@ -44,9 +44,9 @@
 
 <script setup lang="ts">
 import placeholder from '@/assets/placeholders/banner-picture-placeholder.jpg';
-import type { Photo } from '@murmuriWebApp/shared';
+import type { PhotoResponse } from '@murmuriWebApp/shared';
 
-defineProps<{ photos: Photo[]; editable?: boolean; loading?: boolean }>();
+defineProps<{ photos: PhotoResponse[]; editable?: boolean; loading?: boolean }>();
 
 const emits = defineEmits<{
   edit: [position: number];

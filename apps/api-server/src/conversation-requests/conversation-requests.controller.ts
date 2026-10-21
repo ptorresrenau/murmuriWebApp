@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body } from '@nestjs/common';
 import { ConversationRequestsService } from './conversation-requests.service';
 import { CreateConversationRequestDto } from './dto/create-conversation-request.dto';
 import { Auth } from '../auth/decorators/auth.decorator';
@@ -23,9 +23,4 @@ export class ConversationRequestsController {
   findAll(@GetUser() user: User) {
     return this.conversationRequestsService.findAll(user.id_user);
   }
-
-  //   @Delete(':id')
-  //   remove(@Param('id') id: string) {
-  //     return this.conversationRequestsService.remove(+id);
-  //   }
 }

@@ -6,6 +6,8 @@ import { OnEvent } from '@nestjs/event-emitter';
 import { ConversationInfo } from '@murmuriWebApp/shared';
 import { User } from '../auth/entities/user.entity';
 import { Photo } from '../photos/entities/photo.entity';
+import { CONVERSATION_EXPIRY_DAYS } from '../common/constants/api-server.constants';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class ConversationsService {
@@ -18,6 +20,8 @@ export class ConversationsService {
 
     @InjectRepository(Photo)
     private readonly photoRepository: Repository<Photo>,
+
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   async findAll(id_user: string): Promise<ConversationInfo[]> {
@@ -47,23 +51,17 @@ export class ConversationsService {
     );
   }
 
-  // remove(id: number) {
-  //   return `This action removes a #${id} conversation`;
-  // }
-
   @OnEvent('isMatch')
-  async handleMatch(payload: { id_user: string; idUserReceiver: string }) {
-    console.log(payload);
-    let { id_user: idUserMin, idUserReceiver: idUserMax } = payload;
-
-    if (idUserMax.localeCompare(idUserMin) < 1) {
-      const temp = idUserMax;
-      idUserMax = idUserMin;
-      idUserMin = temp;
-    }
+  async handleMatch(payload: {
+    idUserA: string;
+    idUserB: string;
+    messages: [{ from: string; content: string }, { from: string; content: string }];
+  }) {
+    const [idUserMin, idUserMax] = [payload.idUserA, payload.idUserB].sort();
 
     const actualDate = new Date();
 
+    let idConversation = null;
     const existingConversation = await this.conversationsRepository.findOne({
       where: {
         idUserMin,
@@ -72,12 +70,24 @@ export class ConversationsService {
       },
     });
     if (existingConversation) {
-      throw new BadRequestException(`These users has already an active conversation.`);
+      idConversation = existingConversation.idConversation;
+      const newExpiry = new Date(Date.now() + CONVERSATION_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
+      await this.conversationsRepository.update(
+        { idConversation: existingConversation.idConversation },
+        { expiresAt: newExpiry },
+      );
+    } else {
+      const newConversationRequest = this.conversationsRepository.create({
+        idUserMin,
+        idUserMax,
+      });
+      await this.conversationsRepository.save(newConversationRequest);
+      idConversation = newConversationRequest.idConversation;
     }
-    const newConversationRequest = this.conversationsRepository.create({
-      idUserMin,
-      idUserMax,
+
+    this.eventEmitter.emit('newMessagesFromRequest', {
+      idConversation,
+      messages: payload.messages,
     });
-    await this.conversationsRepository.save(newConversationRequest);
   }
 }
