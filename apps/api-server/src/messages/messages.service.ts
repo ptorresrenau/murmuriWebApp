@@ -1,10 +1,17 @@
-import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateMessageDto } from './dto/create-message.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Not, Repository } from 'typeorm';
+import { MoreThan, Not, Repository } from 'typeorm';
 import { Message } from './entities/message.entity';
 import { Conversation } from '../conversations/entities/conversation.entity';
 import { MessagesWsGateway } from '../messages-ws/messages-ws.gateway';
+import { ConversationMessage } from '@murmuriWebApp/shared';
+import { OnEvent } from '@nestjs/event-emitter';
 
 @Injectable()
 export class MessagesService {
@@ -18,47 +25,55 @@ export class MessagesService {
     private readonly messagesWsGateway: MessagesWsGateway,
   ) {}
 
-  async create(idUser: string, createMessageDto: CreateMessageDto) {
+  @OnEvent('newMessagesFromRequest')
+  async create(idUser: string, createMessageDto: CreateMessageDto): Promise<ConversationMessage> {
     const { idConversation, messageContent } = createMessageDto;
 
-    //TO DO: COMPROBAR QUE EL USUARIO SEA PARTICIPE
-    const existingConversation = await this.conversationsRepository.findOneBy({ idConversation });
-    if (existingConversation) {
-      try {
-        const newMessage = this.messagesRepository.create({
-          idConversation,
-          idUser,
-          messageContent,
-        });
+    const existingConversation = await this.conversationsRepository.findOne({
+      where: [
+        { idConversation, idUserMin: idUser, expiresAt: MoreThan(new Date()) },
+        { idConversation, idUserMax: idUser, expiresAt: MoreThan(new Date()) },
+      ],
+    });
+    if (!existingConversation) {
+      throw new NotFoundException('This user has not any active conversation with this id');
+    }
 
-        const idUserReceiver =
-          existingConversation.idUserMin === idUser
-            ? existingConversation.idUserMax
-            : existingConversation.idUserMin;
+    const newMessage = this.messagesRepository.create({
+      idConversation,
+      idUser,
+      messageContent,
+    });
 
-        await this.messagesRepository.save(newMessage);
+    const idUserReceiver =
+      existingConversation.idUserMin === idUser
+        ? existingConversation.idUserMax
+        : existingConversation.idUserMin;
 
-        //EMITE WEBSOCKET
-        this.messagesWsGateway.emitNewMessage(newMessage, idUserReceiver);
+    await this.messagesRepository.save(newMessage);
 
-        return newMessage;
-      } catch (error) {
-        throw new InternalServerErrorException(error);
-      }
-    } else throw new BadRequestException('This conversation does not exist');
+    this.messagesWsGateway.emitNewMessage(newMessage, idUserReceiver);
+
+    return newMessage;
   }
 
-  async findAllConversationMessages(idUser: string, idConversation: string) {
-    const existingConversation = await this.conversationsRepository.findOneBy({ idConversation });
+  async findAllConversationMessages(
+    idUser: string,
+    idConversation: string,
+  ): Promise<ConversationMessage[]> {
+    const existingConversation = await this.conversationsRepository.findOne({
+      where: [
+        { idConversation, idUserMin: idUser, expiresAt: MoreThan(new Date()) },
+        { idConversation, idUserMax: idUser, expiresAt: MoreThan(new Date()) },
+      ],
+    });
 
-    if (
-      existingConversation &&
-      existingConversation.expiresAt > new Date() &&
-      (existingConversation.idUserMin === idUser || existingConversation.idUserMax === idUser)
-    ) {
-      const conversationMessages = await this.messagesRepository.findBy({ idConversation });
-      return conversationMessages;
-    } else throw new BadRequestException('This user has not any active conversation with this id');
+    if (!existingConversation) {
+      throw new NotFoundException('This user has not any active conversation with this id');
+    }
+
+    const conversationMessages = await this.messagesRepository.findBy({ idConversation });
+    return conversationMessages;
   }
 
   async getUnreadCounts(idUser: string): Promise<Record<string, number>> {
@@ -77,6 +92,16 @@ export class MessagesService {
   }
 
   async markAllAsRead(idConversation: string, idUser: string) {
+    const existingConversation = await this.conversationsRepository.findOne({
+      where: [
+        { idConversation, idUserMin: idUser, expiresAt: MoreThan(new Date()) },
+        { idConversation, idUserMax: idUser, expiresAt: MoreThan(new Date()) },
+      ],
+    });
+
+    if (!existingConversation) {
+      throw new NotFoundException('This user has not any active conversation with this id');
+    }
     const result = await this.messagesRepository.update(
       {
         idConversation,

@@ -8,8 +8,8 @@ export class SeedController {
   constructor(private readonly seedService: SeedService) {}
 
   @Get()
-  @Auth()
+  // @Auth()
   executeSeed() {
-    return this.seedService.runSeed()
+    return this.seedService.runSeed();
   }
 }
