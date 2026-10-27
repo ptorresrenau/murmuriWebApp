@@ -3,6 +3,7 @@ import {
   Check,
   Column,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
@@ -13,6 +14,8 @@ import { CONVERSATION_EXPIRY_DAYS } from '../../common/constants/api-server.cons
 
 @Entity({ name: 'conversations' })
 @Unique(['idUserMin', 'idUserMax'])
+@Index(['idUserMin'])
+@Index(['idUserMax'])
 @Check(`"idUserMin" != "idUserMax"`)
 export class Conversation {
   @PrimaryGeneratedColumn('uuid')

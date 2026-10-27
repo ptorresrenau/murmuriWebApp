@@ -11,11 +11,11 @@ import { Conversation } from '../../conversations/entities/conversation.entity';
 import { User } from '../../auth/entities/user.entity';
 
 @Entity({ name: 'messages' })
+@Index(['idConversation', 'sentAt'])
 export class Message {
   @PrimaryGeneratedColumn('uuid')
   idMessage: string;
 
-  @Index()
   @Column('uuid')
   idConversation: string;
 

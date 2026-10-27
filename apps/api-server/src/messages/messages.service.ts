@@ -26,6 +26,31 @@ export class MessagesService {
   ) {}
 
   @OnEvent('newMessagesFromRequest')
+  async handleNewMessagesFromRequest(payload: {
+    idConversation: string;
+    messages: [{ from: string; content: string }, { from: string; content: string }];
+  }) {
+    const { idConversation, messages } = payload;
+
+    const existingConversation = await this.conversationsRepository.findOne({
+      where: [{ idConversation, expiresAt: MoreThan(new Date()) }],
+    });
+
+    if (!existingConversation) {
+      throw new NotFoundException('This user has not any active conversation with this id');
+    }
+
+    const newMessages = messages.map((msg) => {
+      return this.messagesRepository.create({
+        idConversation,
+        idUser: msg.from,
+        messageContent: msg.content,
+      });
+    });
+
+    await this.messagesRepository.save(newMessages);
+  }
+
   async create(idUser: string, createMessageDto: CreateMessageDto): Promise<ConversationMessage> {
     const { idConversation, messageContent } = createMessageDto;
 

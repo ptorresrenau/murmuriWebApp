@@ -4,6 +4,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
@@ -13,6 +14,8 @@ import { ConversationRequestStatus } from '../interfaces/conversation-requests-s
 import { REQUEST_EXPIRY_DAYS } from '../../common/constants/api-server.constants';
 
 @Entity({ name: 'conversation_requests' })
+@Index(['idUserSender', 'reqStatus'])
+@Index(['idUserReceiver', 'reqStatus'])
 @Check(`"idUserSender" != "idUserReceiver"`)
 export class ConversationRequest {
   @PrimaryGeneratedColumn('uuid')
