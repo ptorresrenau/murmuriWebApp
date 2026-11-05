@@ -83,17 +83,14 @@ import { useMyProfile } from '../composables/useMyProfile.ts';
 import RequestList from '@/modules/requests/components/RequestList.vue';
 import ConversationList from '@/modules/conversations/components/ConversationList.vue';
 import ConversationModal from '@/modules/conversations/components/ConversationModal.vue';
-import { useSocket } from '@/modules/common/composables/useSocket.ts';
 import type { ConversationInfo } from '@murmuriWebApp/shared';
 
 const router = useRouter();
 const authStore = useAuthStore();
-const { disconnect } = useSocket();
 
 const {
   myProfile,
   isLoading,
-
   profilePicture,
   profileBannerPictures,
   positionToEdit,
@@ -101,6 +98,7 @@ const {
   onFileSelected,
   updateFullName,
   saveInterests,
+  clearProfileCache,
 } = useMyProfile(authStore.idUser);
 
 const conversationModalOpen = ref(false);
@@ -121,7 +119,7 @@ const openFilePicker = (position: number) => {
 
 const onLogout = () => {
   authStore.logout();
-  disconnect();
   router.push('/');
+  clearProfileCache();
 };
 </script>

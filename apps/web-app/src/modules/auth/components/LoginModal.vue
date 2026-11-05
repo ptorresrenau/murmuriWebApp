@@ -94,9 +94,8 @@ const onLogin = async () => {
       queryFn: () => getUnreadCountsAction(),
     });
 
-    if (unreadCounts.value) {
-      toast.info('Tienes mensajes sin leer');
-    }
+    const total = Object.values(unreadCounts).reduce((a, b) => a + b, 0);
+    if (total > 0) toast.info(`Tienes ${total} mensajes sin leer`);
     emits('close');
   } else {
     toast.error('Mail or pwd are incorrect');

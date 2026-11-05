@@ -9,6 +9,7 @@ const socket = ref<Socket | null>(null);
 export const useSocket = () => {
   const connect = (token: string) => {
     socket.value?.removeAllListeners();
+    socket.value?.disconnect();
 
     socket.value = io(import.meta.env.VITE_WS_URL, {
       extraHeaders: { authentication: token },

@@ -50,6 +50,9 @@ export const useAuthStore = defineStore('auth', () => {
       idUser.value = registerResp.idUser;
       token.value = registerResp.token;
       authStatus.value = AuthStatus.Authenticated;
+
+      connect(token.value);
+
       return true;
     } catch {
       return logout();

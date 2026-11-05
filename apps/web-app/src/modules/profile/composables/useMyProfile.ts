@@ -85,6 +85,10 @@ export function useMyProfile(idUser: string) {
 
     queryClient.invalidateQueries({ queryKey: ['myProfile', idUser] });
   };
+
+  const clearProfileCache = () => {
+    queryClient.clear();
+  };
   return {
     myProfile,
     isLoading,
@@ -97,5 +101,6 @@ export function useMyProfile(idUser: string) {
     upsertPhoto,
     updateFullName,
     saveInterests,
+    clearProfileCache,
   };
 }

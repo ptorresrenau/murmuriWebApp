@@ -33,7 +33,7 @@ export class MessagesWsGateway {
   }
 
   handleDisconnect(client: Socket) {
-    //console.log('Cliente desconectado: ', client.id)
+    console.log('Cliente desconectado: ', client.id);
     this.messagesWsService.removeClient(client.id);
   }
 

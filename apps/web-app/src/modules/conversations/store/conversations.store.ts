@@ -57,7 +57,7 @@ export const useConversationsStore = defineStore('conversations', () => {
   };
 
   const receiveConversation = (newConversation: ConversationInfo) => {
-    queryClient.setQueryData(['myConversation'], (old: ConversationInfo[] = []) => [
+    queryClient.setQueryData(['myConversations'], (old: ConversationInfo[] = []) => [
       ...old,
       newConversation,
     ]);

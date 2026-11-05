@@ -51,7 +51,7 @@
             class="input wii-input flex-1"
           />
 
-          <button type="button" class="btn wii-button">Enviar</button>
+          <button type="submit" class="btn wii-button">Enviar</button>
         </form>
       </div>
     </div>

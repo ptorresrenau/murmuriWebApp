@@ -66,7 +66,6 @@ const props = defineProps<Props>();
 
 const emits = defineEmits<{
   close: [void];
-  values: [{ mail: string; pwd: string }];
   switchToLogin: [void];
 }>();
 
@@ -105,7 +104,7 @@ const onRegister = async () => {
 
   if (ok) {
     toast.info('Usuario creado correctamente');
-    emits('switchToLogin');
+    emits('close');
   } else {
     toast.error('Algo ha ido mal');
   }

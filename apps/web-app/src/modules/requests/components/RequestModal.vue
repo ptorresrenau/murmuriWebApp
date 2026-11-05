@@ -61,6 +61,7 @@ const onSendingRequest = async () => {
   await authStore.checkAuthStatus();
   if (!authStore.isAuthenticated) {
     emits('switchToLogin');
+    return;
   }
 
   try {
