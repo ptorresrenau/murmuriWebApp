@@ -11,6 +11,13 @@
             <div class="skeleton w-20 h-20 rounded-full" />
             <div class="skeleton h-6 w-40" />
           </div>
+          <div
+            v-else-if="isError"
+            class="wii-requests flex flex-col items-center gap-4 text-center"
+          >
+            <p>No se pudo cargar tu perfil.</p>
+            <button type="button" class="btn wii-button" @click="refetch()">Reintentar</button>
+          </div>
           <template v-else>
             <div class="flex flex-col items-center gap-4">
               <!-- Medallón -->
@@ -26,7 +33,7 @@
               <div class="wii-profile-card">
                 <ProfileNameCard
                   editable
-                  :profile-full-name="myProfile?.fullName ?? 'Unknown'"
+                  :profile-full-name="myProfile?.fullName ?? ''"
                   @save="updateFullName"
                 />
                 <ProfileInterestsCard
@@ -91,6 +98,8 @@ const authStore = useAuthStore();
 const {
   myProfile,
   isLoading,
+  isError,
+  refetch,
   profilePicture,
   profileBannerPictures,
   positionToEdit,
@@ -98,7 +107,6 @@ const {
   onFileSelected,
   updateFullName,
   saveInterests,
-  clearProfileCache,
 } = useMyProfile(authStore.idUser);
 
 const conversationModalOpen = ref(false);
@@ -120,6 +128,5 @@ const openFilePicker = (position: number) => {
 const onLogout = () => {
   authStore.logout();
   router.push('/');
-  clearProfileCache();
 };
 </script>

@@ -66,7 +66,7 @@ import { useConversationsStore } from '../store/conversations.store';
 import { useQuery, useQueryClient } from '@tanstack/vue-query';
 import { getConversationMessagesAction } from '../actions/get-conversation-messages';
 import { markMessagesAsreadAction } from '../actions/mark-messages-asread';
-import { ref, watch } from 'vue';
+import { nextTick, ref, watch } from 'vue';
 import type { ConversationInfo } from '@murmuriWebApp/shared';
 import placeholder from '@/assets//placeholders/profile-picture-placeholder.png';
 
@@ -89,36 +89,76 @@ const { data: messages } = useQuery({
 });
 
 const messagesContainer = ref<HTMLElement | null>(null);
+let lastReadMessageId: string | null = null;
 
-// Al abrir → solo marca activa
+const scrollToBottom = async () => {
+  await nextTick();
+
+  const container = messagesContainer.value;
+  if (!container) return;
+
+  container.scrollTo({
+    top: container.scrollHeight,
+    behavior: 'smooth',
+  });
+};
+
+const markAsRead = async () => {
+  try {
+    await markMessagesAsreadAction(props.conversationId);
+  } catch {
+    // Si falla, el contador se resincroniza en el siguiente fetch.
+  }
+
+  queryClient.setQueryData<Record<string, number>>(['unreadCounts'], (old = {}) => ({
+    ...old,
+    [props.conversationId]: 0,
+  }));
+};
+
+// Al abrir → marca la conversación como activa y leída.
 watch(
   () => props.open,
-  (isOpen) => {
-    if (isOpen) {
-      conversationsStore.setActiveConversation(props.conversationId);
-
-      markMessagesAsreadAction(props.conversationId);
-      queryClient.setQueryData<Record<string, number>>(['unreadCounts'], (old = {}) => ({
-        ...old,
-        [props.conversationId]: 0,
-      }));
+  async (isOpen) => {
+    if (!isOpen) {
+      lastReadMessageId = null;
+      return;
     }
+
+    conversationsStore.setActiveConversation(props.conversationId);
+    await markAsRead();
+    await scrollToBottom();
   },
   { immediate: true },
 );
 
-// Cuando lleguen mensajes → hidrata el store si hace falta
+// Con la conversación abierta, cada mensaje entrante se marca como leído.
+watch(
+  () => messages.value,
+  async (newMessages) => {
+    if (!newMessages?.length) {
+      await scrollToBottom();
+      return;
+    }
 
-watch(messages, (newMessages) => {
-  if (newMessages) {
     conversationsStore.openConversation(props.conversationId, [...newMessages]);
-  }
 
-  messagesContainer.value?.scrollTo({
-    top: messagesContainer.value.scrollHeight,
-    behavior: 'smooth',
-  });
-});
+    const latestMessage = newMessages[newMessages.length - 1];
+    const isNewIncomingMessage =
+      latestMessage !== undefined &&
+      latestMessage.idUser !== authStore.idUser &&
+      !latestMessage.isRead &&
+      latestMessage.idMessage !== lastReadMessageId;
+
+    if (props.open && isNewIncomingMessage) {
+      lastReadMessageId = latestMessage.idMessage;
+      await markAsRead();
+    }
+
+    await scrollToBottom();
+  },
+  { flush: 'post' },
+);
 
 const messageInputRef = ref<HTMLInputElement | null>(null);
 const messageInputValue = ref('');

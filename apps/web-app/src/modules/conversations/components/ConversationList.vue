@@ -26,7 +26,7 @@
             </span>
 
             <span class="wii-request-time">
-              {{ `${timeLeft(conv.expiresAt)} ⏱️` }}
+              {{ `${formatTimeLeft(conv.expiresAt, now)} ⏱️` }}
             </span>
           </div>
 
@@ -44,7 +44,11 @@ import { useQuery } from '@tanstack/vue-query';
 import { getConversationsAction } from '../actions/get-conversations.action';
 import placeholder from '@/assets/placeholders/profile-picture-placeholder.png';
 import { getUnreadCountsAction } from '../actions/get-unread-counts.action';
+import { useNow } from '@/modules/common/composables/useNow';
+import { formatTimeLeft } from '@/modules/common/utils/time';
 import type { ConversationInfo } from '@murmuriWebApp/shared';
+
+const now = useNow();
 
 const emit = defineEmits<{
   openConversation: [idConversation: string, otherUser: ConversationInfo['otherUser']];
@@ -62,12 +66,4 @@ const {
   queryKey: ['myConversations'],
   queryFn: getConversationsAction,
 });
-
-const timeLeft = (expiresAt: Date) => {
-  const diff = new Date(expiresAt).getTime() - Date.now();
-  if (diff <= 0) return 'Caducada';
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-  return `${days}d ${hours}h`;
-};
 </script>

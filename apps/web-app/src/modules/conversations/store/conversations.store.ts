@@ -3,13 +3,11 @@ import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { sendConversationMessageAction } from '../actions/send-conversation-message';
 import { useToast } from 'vue-toastification';
-import { useQueryClient } from '@tanstack/vue-query';
+import { queryClient } from '@/api/queryClient';
 
 export const useConversationsStore = defineStore('conversations', () => {
   const activeConversationId = ref<string | null>(null);
   const unreadCounts = ref<Record<string, number>>({});
-
-  const queryClient = useQueryClient();
 
   const openConversation = (conversationId: string, _initialMessages: ConversationMessage[]) => {
     activeConversationId.value = conversationId;

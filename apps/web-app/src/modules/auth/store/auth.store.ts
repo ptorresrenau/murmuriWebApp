@@ -6,6 +6,7 @@ import { useLocalStorage } from '@vueuse/core';
 import { registerAction } from '../actions/register.action';
 import { checkAuthAction } from '../actions/check-auth.action';
 import { useSocket } from '@/modules/common/composables/useSocket';
+import { queryClient } from '@/api/queryClient';
 
 export const useAuthStore = defineStore('auth', () => {
   const authStatus = ref(AuthStatus.Checking);
@@ -20,6 +21,8 @@ export const useAuthStore = defineStore('auth', () => {
     token.value = '';
 
     disconnect();
+    // Evita que el siguiente usuario vea datos cacheados del anterior.
+    queryClient.clear();
     return false;
   };
   const login = async (email: string, password: string) => {

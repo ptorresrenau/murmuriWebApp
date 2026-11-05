@@ -25,6 +25,7 @@ const router = createRouter({
         {
           path: 'myProfile',
           name: 'my-profile',
+          meta: { requiresAuth: true },
           beforeEnter: [isAuthenticatedGuard],
           component: () => import('@/modules/profile/views/MyProfileView.vue'),
         },

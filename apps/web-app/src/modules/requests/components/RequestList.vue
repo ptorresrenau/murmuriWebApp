@@ -28,7 +28,7 @@
             </span>
 
             <span class="wii-request-time">
-              {{ `${timeLeft(req.expiresAt)} ⏱️` }}
+              {{ `${formatTimeLeft(req.expiresAt, now)} ⏱️` }}
             </span>
           </div>
 
@@ -45,6 +45,10 @@
 import { useQuery } from '@tanstack/vue-query';
 import { getRequestsAction } from '../actions/get-requests.action';
 import placeholder from '@/assets/placeholders/profile-picture-placeholder.png';
+import { useNow } from '@/modules/common/composables/useNow';
+import { formatTimeLeft } from '@/modules/common/utils/time';
+
+const now = useNow();
 
 const {
   data: requests,
@@ -54,12 +58,4 @@ const {
   queryKey: ['myRequests'],
   queryFn: getRequestsAction,
 });
-
-const timeLeft = (expiresAt: Date) => {
-  const diff = new Date(expiresAt).getTime() - Date.now();
-  if (diff <= 0) return 'Caducada';
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-  return `${days}d ${hours}h`;
-};
 </script>

@@ -19,6 +19,7 @@ export function useMyProfile(idUser: string) {
     data: myProfile,
     isLoading,
     isError,
+    refetch,
   } = useQuery({
     queryKey: ['myProfile', idUser],
     queryFn: () => getPublicProfileAction(idUser),
@@ -86,13 +87,11 @@ export function useMyProfile(idUser: string) {
     queryClient.invalidateQueries({ queryKey: ['myProfile', idUser] });
   };
 
-  const clearProfileCache = () => {
-    queryClient.clear();
-  };
   return {
     myProfile,
     isLoading,
     isError,
+    refetch,
     profilePicture,
     profileBannerPictures,
     positionToEdit,
@@ -101,6 +100,5 @@ export function useMyProfile(idUser: string) {
     upsertPhoto,
     updateFullName,
     saveInterests,
-    clearProfileCache,
   };
 }

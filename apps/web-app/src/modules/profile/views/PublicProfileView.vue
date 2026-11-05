@@ -52,7 +52,9 @@
           </div>
 
           <!-- Acción -->
-          <CommonButton @click="requestModalOpen = true"> Enviar solicitud </CommonButton>
+          <CommonButton v-if="!isError" @click="requestModalOpen = true">
+            Enviar solicitud
+          </CommonButton>
         </div>
       </div>
     </div>
