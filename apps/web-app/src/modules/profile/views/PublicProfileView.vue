@@ -1,30 +1,60 @@
 <template>
   <div>
     <!-- Botón volver -->
-    <div class="fixed top-6 left-6 z-20">
-      <CommonButton>
-        <RouterLink to="/">← Volver</RouterLink>
-      </CommonButton>
+    <div class="fixed left-4 top-4 z-20 sm:left-6 sm:top-6">
+      <RouterLink
+        to="/"
+        class="wii-btn inline-flex items-center gap-2"
+        aria-label="Volver al inicio"
+      >
+        <span aria-hidden="true">←</span> Volver
+      </RouterLink>
     </div>
 
     <!-- Contenido -->
-    <div class="min-h-screen min-w-screen flex items-center justify-center px-30 py-20">
-      <div class="grid w-full h-full grid-cols-[1fr_3fr] items-center gap-12">
-        <!-- INFO IZQUIERDA -->
-        <div class="flex justify-center">
-          <template v-if="isLoading">
+    <main class="flex min-h-dvh w-full items-center justify-center px-4 py-20 sm:px-6 lg:px-10">
+      <h1 class="sr-only">Perfil público</h1>
+
+      <div class="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-[1fr_3fr] lg:gap-12">
+        <template v-if="isLoading">
+          <!-- INFO IZQUIERDA -->
+          <div class="flex justify-center" role="status">
+            <span class="sr-only">Cargando perfil…</span>
             <div class="flex flex-col items-center gap-4">
-              <div class="skeleton w-20 h-20 rounded-full" />
-              <div class="flex flex-col items-center gap-2">
+              <div class="skeleton h-20 w-20 rounded-full" aria-hidden="true" />
+              <div class="flex flex-col items-center gap-2" aria-hidden="true">
                 <div class="skeleton h-6 w-40" />
                 <div class="skeleton h-4 w-60" />
               </div>
             </div>
-          </template>
+          </div>
 
-          <template v-else-if="isError"> Usuario no encontrado </template>
+          <!-- FOTOS DERECHA -->
+          <div class="flex flex-col items-center gap-6">
+            <div class="w-full overflow-hidden">
+              <div class="skeleton h-48 w-full rounded-none" aria-hidden="true" />
+            </div>
+          </div>
+        </template>
 
-          <template v-else>
+        <div
+          v-else-if="isError"
+          class="wii-requests flex flex-col items-center gap-4 text-center lg:col-span-2"
+          role="alert"
+        >
+          <p class="text-lg font-bold">No se pudo cargar este perfil</p>
+          <p>{{ errorMessage }}</p>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button type="button" class="btn wii-button" :disabled="isFetching" @click="refetch()">
+              {{ isFetching ? 'Reintentando…' : 'Reintentar' }}
+            </button>
+            <RouterLink to="/" class="btn wii-button">Volver al inicio</RouterLink>
+          </div>
+        </div>
+
+        <template v-else>
+          <!-- INFO IZQUIERDA -->
+          <div class="flex justify-center">
             <div class="relative flex flex-col items-center">
               <!-- Medallón -->
               <div class="relative z-10">
@@ -33,31 +63,23 @@
 
               <!-- Cuerpo -->
               <div class="wii-profile-card">
-                <ProfileNameCard :profile-full-name="publicProfile?.fullName ?? 'Unknown'" />
-
+                <ProfileNameCard :profile-full-name="publicProfile?.fullName ?? ''" />
                 <ProfileInterestsCard :profile-interests="publicProfile?.interests ?? []" />
               </div>
             </div>
-          </template>
-        </div>
-
-        <!-- FOTOS + BOTÓN DERECHA -->
-        <div class="flex flex-col items-center gap-6">
-          <div class="wii-card w-full overflow-hidden">
-            <div class="relative">
-              <div v-if="isLoading" class="skeleton h-48 w-full rounded-none" />
-
-              <ProfilePictureBanner v-else :photos="profileBannerPictures" />
-            </div>
           </div>
 
-          <!-- Acción -->
-          <CommonButton v-if="!isError" @click="requestModalOpen = true">
-            Enviar solicitud
-          </CommonButton>
-        </div>
+          <!-- FOTOS + BOTÓN DERECHA -->
+          <div class="flex flex-col items-center gap-6">
+            <div class="w-full overflow-hidden">
+              <ProfilePictureBanner :photos="profileBannerPictures" />
+            </div>
+
+            <CommonButton @click="requestModalOpen = true">Enviar solicitud</CommonButton>
+          </div>
+        </template>
       </div>
-    </div>
+    </main>
 
     <RequestModal
       :open="requestModalOpen"
@@ -101,18 +123,25 @@ const {
   data: publicProfile,
   isLoading,
   isError,
+  isFetching,
+  error,
+  refetch,
 } = useQuery({
-  queryKey: ['publicProfile', idUser.value],
+  queryKey: computed(() => ['publicProfile', idUser.value]),
   queryFn: () => getPublicProfileAction(idUser.value),
   enabled: () => !!idUser.value,
 });
 
+const errorMessage = computed(() =>
+  error.value instanceof Error ? error.value.message : 'No se pudo cargar el perfil.',
+);
+
 const profilePicture = computed(
-  () => publicProfile.value?.photos.find((p) => p.position === 0)?.url,
+  () => publicProfile.value?.photos.find((photo) => photo.position === 0)?.url,
 );
 
 const profileBannerPictures = computed(
-  () => publicProfile.value?.photos.filter((p) => p.position > 0) ?? [],
+  () => publicProfile.value?.photos.filter((photo) => photo.position > 0) ?? [],
 );
 
 const requestModalOpen = ref(false);

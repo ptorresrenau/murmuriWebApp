@@ -9,11 +9,11 @@
 
           <ul class="wii-menu-items">
             <li>
-              <RouterLink to="/myProfile"> Mi perfil </RouterLink>
+              <RouterLink to="/myProfile">Mi perfil</RouterLink>
             </li>
 
             <li>
-              <button @click="emit('logout')">Cerrar sesión</button>
+              <button type="button" @click="emit('logout')">Cerrar sesión</button>
             </li>
           </ul>
         </details>
@@ -23,5 +23,5 @@
 </template>
 
 <script setup lang="ts">
-const emit = defineEmits(['logout']);
+const emit = defineEmits<{ logout: [] }>();
 </script>

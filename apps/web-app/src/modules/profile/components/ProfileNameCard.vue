@@ -3,19 +3,31 @@
     <h2 v-if="!isEditing" class="wii-name">
       {{ props.profileFullName || 'Sin nombre' }}
     </h2>
-    <input
-      v-else
-      v-model="draft"
-      class="input input-sm wii-input"
-      @keyup.enter="save"
-      @keyup.esc="cancel"
-    />
+
+    <template v-else>
+      <label :for="nameId" class="sr-only">Nombre completo</label>
+      <input
+        :id="nameId"
+        ref="nameInput"
+        v-model="draft"
+        type="text"
+        maxlength="60"
+        autocomplete="name"
+        class="input input-sm wii-input wii-name-input"
+        @keyup.enter="save"
+        @keyup.esc="cancel"
+      />
+    </template>
+
     <button
       v-if="props.editable"
+      type="button"
       class="btn btn-sm btn-ghost wii-edit"
+      :aria-label="isEditing ? 'Guardar nombre' : 'Editar nombre'"
+      :title="isEditing ? 'Guardar nombre' : 'Editar nombre'"
       @click="isEditing ? save() : start()"
     >
-      {{ isEditing ? '✓' : '✏️' }}
+      <span aria-hidden="true">{{ isEditing ? '✓' : '✏️' }}</span>
     </button>
   </div>
 </template>
@@ -24,30 +36,28 @@
 @reference "@/assets/main.css";
 
 .wii-name {
-  @apply text-2xl font-bold mt-10  self-center-safe;
-  font-family: var(--font-flux);
-  color: var(--color-primary);
+  @apply mt-10 self-center-safe text-2xl font-bold;
+  font-family: var(--font-space-age);
+  color: var(--wii-primary-strong);
 
   text-shadow: 0 1px 3px rgba(143, 168, 192, 0.3);
 }
 
-.wii-input {
-  @apply rounded-xl text-2xl font-bold mt-10  w-auto;
+.wii-name-input {
+  @apply mt-10 w-auto rounded-xl text-2xl font-bold;
   width: fit-content;
-  border-color: var(--color-base-300);
-  background: linear-gradient(to bottom, white, var(--color-base-200));
-  font-family: var(--font-flux);
+  font-family: var(--font-space-age);
 }
 
 .wii-edit {
   @apply rounded-xl;
-  color: var(--color-primary);
+  color: var(--wii-primary-strong);
   border-color: var(--color-base-300);
 }
 </style>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { nextTick, ref, useId, watch } from 'vue';
 
 interface Props {
   profileFullName: string;
@@ -56,6 +66,8 @@ interface Props {
 const props = defineProps<Props>();
 const emit = defineEmits<{ save: [name: string] }>();
 
+const nameId = useId();
+const nameInput = ref<HTMLInputElement | null>(null);
 const isEditing = ref(false);
 const draft = ref('');
 
@@ -63,9 +75,29 @@ const start = () => {
   draft.value = props.profileFullName;
   isEditing.value = true;
 };
-const cancel = () => (isEditing.value = false);
-const save = () => {
+
+const cancel = () => {
+  draft.value = props.profileFullName;
   isEditing.value = false;
-  if (draft.value !== props.profileFullName) emit('save', draft.value);
 };
+
+const save = () => {
+  const trimmedName = draft.value.trim();
+
+  if (!trimmedName || trimmedName === props.profileFullName) {
+    cancel();
+    return;
+  }
+
+  isEditing.value = false;
+  emit('save', trimmedName);
+};
+
+watch(isEditing, async (editing) => {
+  if (!editing) return;
+
+  await nextTick();
+  nameInput.value?.focus();
+  nameInput.value?.select();
+});
 </script>

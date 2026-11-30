@@ -32,7 +32,7 @@ const router = createRouter({
         {
           path: '/:pathMatch(.*)*',
           name: 'not-found',
-          component: () => import('@/modules/landing/views/LandingView.vue'),
+          component: () => import('@/modules/landing/views/NotFoundView.vue'),
         },
       ],
     },

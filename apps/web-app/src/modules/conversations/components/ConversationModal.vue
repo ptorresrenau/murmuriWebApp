@@ -1,63 +1,100 @@
 <template>
-  <dialog class="modal" :open="props.open">
-    <div class="modal-box h-[80vh] wii-modal flex flex-col">
-      <!-- Header -->
-      <div
-        class="mb-4 flex items-center gap-4 rounded-2xl border p-3"
-        style="
-          border-color: var(--color-base-300);
-          background: linear-gradient(to bottom, white, var(--color-base-200));
-          box-shadow: 0 3px 8px rgba(143, 168, 192, 0.25);
-        "
-      >
-        <img
-          :src="props.otherUser.photoUrl ?? placeholder"
-          :alt="props.otherUser.fullName"
-          class="flex-0 h-[10vh] w-[10vh] rounded-full object-cover"
-        />
+  <BaseModal
+    :open="props.open"
+    :title="props.otherUser.fullName"
+    title-class="wii-title-left"
+    size="lg"
+    @close="onCloseConversation"
+  >
+    <template #icon>
+      <img
+        :src="props.otherUser.photoUrl ?? placeholder"
+        :alt="`Foto de perfil de ${props.otherUser.fullName}`"
+        class="h-12 w-12 shrink-0 rounded-full object-cover sm:h-16 sm:w-16"
+      />
+    </template>
 
-        <h3 class="wii-title flex-1 text-left text-xl">
-          {{ props.otherUser.fullName }}
-        </h3>
-      </div>
-
+    <div class="flex h-[62dvh] flex-col sm:h-[68dvh]">
       <!-- Mensajes -->
-      <div ref="messagesContainer" class="flex flex-1 flex-col gap-3 overflow-y-auto pr-1">
+      <div
+        ref="messagesContainer"
+        class="flex flex-1 flex-col gap-3 overflow-y-auto pr-1"
+        role="log"
+        aria-live="polite"
+        aria-relevant="additions"
+        :aria-busy="isLoading"
+      >
         <div
-          v-for="msg in messages"
-          :key="msg.idMessage"
-          class="chat"
-          :class="msg.idUser === authStore.idUser ? 'chat-end' : 'chat-start'"
+          v-if="isLoading"
+          class="m-auto flex items-center gap-2 text-base-content"
+          role="status"
         >
-          <div
-            class="chat-bubble"
-            :class="
-              msg.idUser === authStore.idUser ? 'chat-bubble-primary' : 'chat-bubble-secondary'
-            "
-          >
-            {{ msg.messageContent }}
-          </div>
+          <span class="loading loading-spinner loading-md" aria-hidden="true" />
+          <span>Cargando mensajes…</span>
         </div>
+
+        <div
+          v-else-if="isError"
+          class="m-auto flex flex-col items-center gap-3 text-center"
+          role="alert"
+        >
+          <p>No se pudieron cargar los mensajes.</p>
+          <button type="button" class="btn btn-sm wii-button" @click="refetch()">Reintentar</button>
+        </div>
+
+        <p v-else-if="!messages?.length" class="m-auto text-center text-base-content">
+          Aún no hay mensajes. Escribe el primero.
+        </p>
+
+        <template v-else>
+          <div
+            v-for="msg in messages"
+            :key="msg.idMessage"
+            class="chat"
+            :class="msg.idUser === authStore.idUser ? 'chat-end' : 'chat-start'"
+          >
+            <div
+              class="chat-bubble"
+              :class="
+                msg.idUser === authStore.idUser ? 'chat-bubble-primary' : 'chat-bubble-secondary'
+              "
+            >
+              {{ msg.messageContent }}
+            </div>
+          </div>
+        </template>
       </div>
 
       <!-- Input -->
-      <div class="mt-4">
-        <form @submit.prevent="onSendMessage" class="flex items-center gap-2">
+      <form class="mt-4 flex items-end gap-2" novalidate @submit.prevent="onSendMessage">
+        <div class="min-w-0 flex-1">
+          <label :for="messageInputId" class="sr-only">Escribe un mensaje</label>
           <input
+            :id="messageInputId"
             ref="messageInputRef"
             v-model="messageInputValue"
             type="text"
-            placeholder="Escribe un mensaje..."
-            class="input wii-input flex-1"
+            autocomplete="off"
+            maxlength="1000"
+            placeholder="Escribe un mensaje…"
+            class="input wii-input w-full"
+            data-autofocus
+            :disabled="isSending"
           />
+        </div>
 
-          <button type="submit" class="btn wii-button">Enviar</button>
-        </form>
-      </div>
+        <button
+          type="submit"
+          class="btn wii-button"
+          :disabled="isSending || !messageInputValue.trim()"
+          :aria-busy="isSending"
+        >
+          <span v-if="isSending" class="loading loading-spinner loading-sm" aria-hidden="true" />
+          {{ isSending ? 'Enviando…' : 'Enviar' }}
+        </button>
+      </form>
     </div>
-
-    <div class="modal-backdrop" @click="onCloseConversation" />
-  </dialog>
+  </BaseModal>
 </template>
 
 <script setup lang="ts">
@@ -66,9 +103,10 @@ import { useConversationsStore } from '../store/conversations.store';
 import { useQuery, useQueryClient } from '@tanstack/vue-query';
 import { getConversationMessagesAction } from '../actions/get-conversation-messages';
 import { markMessagesAsreadAction } from '../actions/mark-messages-asread';
-import { nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref, useId, watch } from 'vue';
 import type { ConversationInfo } from '@murmuriWebApp/shared';
-import placeholder from '@/assets//placeholders/profile-picture-placeholder.png';
+import placeholder from '@/assets/placeholders/profile-picture-placeholder.png';
+import BaseModal from '@/modules/common/components/BaseModal.vue';
 
 interface Props {
   open: boolean;
@@ -82,8 +120,15 @@ const authStore = useAuthStore();
 const conversationsStore = useConversationsStore();
 const queryClient = useQueryClient();
 
-const { data: messages } = useQuery({
-  queryKey: ['conversation', props.conversationId],
+const messageInputId = useId();
+
+const {
+  data: messages,
+  isLoading,
+  isError,
+  refetch,
+} = useQuery({
+  queryKey: computed(() => ['conversation', props.conversationId]),
   queryFn: () => getConversationMessagesAction(props.conversationId),
   enabled: () => props.open && !!props.conversationId,
 });
@@ -162,16 +207,24 @@ watch(
 
 const messageInputRef = ref<HTMLInputElement | null>(null);
 const messageInputValue = ref('');
+const isSending = ref(false);
 
 const onSendMessage = async () => {
-  if (!messageInputValue.value) {
+  const content = messageInputValue.value.trim();
+
+  if (!content || isSending.value) {
     messageInputRef.value?.focus();
     return;
   }
 
-  await conversationsStore.addMessage(props.conversationId, messageInputValue.value);
+  isSending.value = true;
 
-  messageInputValue.value = '';
+  try {
+    const sent = await conversationsStore.addMessage(props.conversationId, content);
+    if (sent) messageInputValue.value = '';
+  } finally {
+    isSending.value = false;
+  }
 };
 
 const onCloseConversation = () => {

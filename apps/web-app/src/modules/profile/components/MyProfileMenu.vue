@@ -2,13 +2,15 @@
   <div class="wii-menu">
     <ul class="menu wii-menu-list">
       <li>
-        <details close>
+        <details>
           <summary class="wii-menu-summary">
             <slot />
           </summary>
           <ul class="wii-menu-items">
             <li><RouterLink to="/">Inicio</RouterLink></li>
-            <li><button @click="emit('logout')">Cerrar sesión</button></li>
+            <li>
+              <button type="button" @click="emit('logout')">Cerrar sesión</button>
+            </li>
           </ul>
         </details>
       </li>
@@ -17,5 +19,5 @@
 </template>
 
 <script setup lang="ts">
-const emit = defineEmits(['logout']);
+const emit = defineEmits<{ logout: [] }>();
 </script>

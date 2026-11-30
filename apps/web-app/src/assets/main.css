@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 
+/* Transición entre vistas */
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.3s ease;
@@ -18,10 +19,6 @@
   font-display: swap;
 }
 
-@theme {
-  --font-flux: 'SpaceAge', sans-serif;
-}
-
 @font-face {
   font-family: 'Neuropol';
   src: url('./fonts/neuropol/Neuropol.otf') format('opentype');
@@ -31,6 +28,7 @@
 }
 
 @theme {
+  --font-space-age: 'SpaceAge', sans-serif;
   --font-neuropol: 'Neuropol', sans-serif;
 }
 
@@ -46,31 +44,32 @@
   --color-base-100: #fdfdfd;
   --color-base-200: #f3f6fa;
   --color-base-300: #e3eaf2;
-  --color-base-content: #7d8da3;
+  /* Un azul grisáceo algo más oscuro para que el texto normal sea legible. */
+  --color-base-content: #5f7288;
 
   --color-primary: #9bc7f5;
-  --color-primary-content: #ffffff;
+  --color-primary-content: #2f4459;
 
   --color-secondary: #c4ddf5;
-  --color-secondary-content: #71859d;
+  --color-secondary-content: #4f6d8a;
 
   --color-accent: #d5e9ff;
-  --color-accent-content: #71859d;
+  --color-accent-content: #4f6d8a;
 
   --color-neutral: #8798ad;
   --color-neutral-content: #ffffff;
 
   --color-info: #a8cff5;
-  --color-info-content: #607891;
+  --color-info-content: #4a6885;
 
   --color-success: #b8d9d0;
-  --color-success-content: #607b75;
+  --color-success-content: #486a63;
 
   --color-warning: #e6d7aa;
-  --color-warning-content: #7d704e;
+  --color-warning-content: #6b5e3d;
 
   --color-error: #e2b8c0;
-  --color-error-content: #805b64;
+  --color-error-content: #7a4a55;
 
   --radius-selector: 1rem;
   --radius-field: 1rem;
@@ -82,23 +81,60 @@
   --noise: 0;
 }
 
+:root {
+  /* Tono de texto para elementos funcionales sobre fondos pastel. */
+  --wii-primary-strong: #456485;
+  --wii-error-strong: #8a3f4d;
+}
+
+:where(a, button, summary, [role='button']):focus-visible {
+  outline: 2px solid var(--wii-primary-strong);
+  outline-offset: 2px;
+}
+
 /* Botón normal */
 .wii-btn {
   @apply btn btn-lg;
-  font-family: var(--font-flux);
+  font-family: var(--font-space-age);
   border: var(--border) solid var(--border-color);
   background: linear-gradient(to bottom, white, var(--color-base-200));
 
-  color: var(--color-primary);
+  color: var(--wii-primary-strong);
   box-shadow: 0 4px 12px rgba(143, 168, 192, 0.35);
   @apply rounded-2xl font-bold transition-all hover:-translate-y-0.5;
+}
+
+.wii-btn:disabled,
+.wii-btn[disabled] {
+  @apply cursor-not-allowed opacity-60;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Texto de formularios */
+.wii-label {
+  @apply mb-1 block text-sm font-bold;
+  color: var(--color-base-content);
+  font-family: var(--font-neuropol);
+}
+
+.wii-field-error {
+  @apply mt-1 text-sm;
+  color: var(--wii-error-strong);
+}
+
+.wii-empty {
+  @apply rounded-2xl border px-4 py-6 text-center text-sm;
+  border-color: var(--color-base-300);
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--color-base-content);
 }
 
 /* Menú desplegable */
 .wii-menu {
   @apply w-56 rounded-2xl border bg-base-100;
   border: var(--border) solid var(--border-color);
-  font-family: var(--font-flux);
+  font-family: var(--font-space-age);
 }
 
 .wii-menu details {
@@ -107,10 +143,11 @@
 
 .wii-menu-summary {
   @apply rounded-xl border px-4 py-3 font-bold;
-  width: 13rem;
+  width: min(13rem, calc(100vw - 2rem));
   border-color: var(--color-base-300);
   background: linear-gradient(to bottom, white, var(--color-base-200));
-  color: var(--color-primary);
+  color: var(--wii-primary-strong);
+  cursor: pointer;
 }
 
 .wii-menu-items {
@@ -136,6 +173,7 @@
     0 0 0 2px var(--color-base-300),
     0 4px 12px rgba(143, 168, 192, 0.45);
 }
+
 .wii-profile-card {
   @apply -mt-25 flex h-full max-w-full flex-col items-center gap-3 px-6 pb-6 pt-14;
 
@@ -173,15 +211,15 @@
 .wii-banner {
   display: flex;
   gap: 8px;
-  height: 65vh;
+  height: clamp(16rem, 55vh, 34rem);
   padding: 4px;
 }
 
 .wii-banner-small {
   display: flex;
+  width: 100%;
   gap: 8px;
-  height: 40vh;
-  width: 50wh;
+  height: clamp(12rem, 35vh, 22rem);
   padding: 4px;
 }
 
@@ -197,13 +235,23 @@
   justify-content: center;
   font-size: 2rem;
   color: white;
-  background: rgba(135, 152, 173, 0.5);
+  background: rgba(70, 88, 108, 0.6);
   z-index: 10;
   opacity: 0;
+  cursor: pointer;
 }
 
-.wii-banner-edit:hover {
+.wii-banner-edit:hover,
+.wii-banner-edit:focus-visible {
   opacity: 1;
+}
+
+/* En pantallas táctiles no existe hover: dejamos visible la acción de editar. */
+@media (hover: none) {
+  .wii-banner-edit {
+    opacity: 1;
+    background: rgba(70, 88, 108, 0.4);
+  }
 }
 
 .wii-banner-loading {
@@ -214,7 +262,7 @@
   justify-content: center;
   font-size: 2rem;
   color: white;
-  background: rgba(135, 152, 173, 0.5);
+  background: rgba(70, 88, 108, 0.6);
   z-index: 10;
 }
 
@@ -227,46 +275,55 @@
   font-family: var(--font-neuropol);
 }
 
+.wii-modal-wide {
+  max-width: min(48rem, 92vw);
+}
+
 .wii-title {
-  @apply text-2xl font-bold text-center;
-  color: var(--color-primary);
+  @apply text-center text-2xl font-bold;
+  color: var(--wii-primary-strong);
+}
+
+.wii-title-left {
+  text-align: left;
 }
 
 .wii-input {
   @apply rounded-2xl;
   border-color: var(--color-base-300);
   background: white;
+  color: var(--color-base-content);
   font-family: var(--font-neuropol);
 }
 
 .wii-input:focus {
   border-color: var(--color-primary);
-  outline-color: var(--color-primary);
+  outline-color: var(--wii-primary-strong);
 }
 
 .wii-button {
   @apply rounded-2xl font-bold;
   border-color: var(--color-base-300);
   background: linear-gradient(to bottom, white, var(--color-base-200));
-  color: var(--color-primary);
+  color: var(--wii-primary-strong);
   font-family: var(--font-neuropol);
   box-shadow: 0 3px 8px rgba(143, 168, 192, 0.3);
 }
 
 .wii-redirect {
-  color: var(--color-primary);
+  color: var(--wii-primary-strong);
   font-family: var(--font-neuropol);
 }
 
 .wii-redirect:hover {
-  color: var(--color-base-200);
+  color: var(--color-base-content);
 }
 
 .wii-close {
   color: var(--color-base-content);
 }
 
-/* Requests, conversations*/
+/* Requests, conversations */
 .wii-requests {
   @apply rounded-3xl border p-6;
   border-color: var(--color-base-300);
@@ -277,7 +334,7 @@
 
 .wii-requests-title {
   @apply mb-5 text-xl font-bold;
-  color: var(--color-primary);
+  color: var(--wii-primary-strong);
   text-shadow: 0 1px 3px rgba(143, 168, 192, 0.3);
 }
 
@@ -295,36 +352,46 @@
 
 .wii-request-name {
   @apply font-bold;
-  color: var(--color-primary);
+  color: var(--wii-primary-strong);
 }
 
 .wii-request-time {
   @apply text-sm;
   color: var(--color-base-content);
-  opacity: 0.6;
 }
 
 .wii-request-message {
-  @apply absolute left-0 -top-10 z-10 w-full rounded-xl border px-3 py-2 text-sm;
-  border-color: var(--color-base-300);
-  background: white;
+  @apply mt-1 text-sm;
   color: var(--color-base-content);
-  box-shadow: 0 4px 12px rgba(143, 168, 192, 0.3);
-
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-}
-
-.wii-request:hover .wii-request-message {
-  opacity: 1;
+  overflow-wrap: anywhere;
 }
 
 .wii-unread {
   @apply flex h-8 min-w-8 items-center justify-center rounded-full border px-2 text-sm font-bold;
   border-color: var(--color-base-300);
   background: var(--color-primary);
-  color: white;
+  color: var(--color-primary-content);
   box-shadow: 0 2px 6px rgba(143, 168, 192, 0.3);
-  font-family: var(--font-flux);
+  font-family: var(--font-space-age);
+}
+
+@media (max-width: 640px) {
+  .wii-modal {
+    padding: 1rem;
+  }
+
+  .wii-requests {
+    padding: 1rem;
+  }
+
+  .wii-profile-card {
+    margin-top: -4rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .wii-banner,
+  .wii-banner-small {
+    height: clamp(10rem, 32vh, 18rem);
+  }
 }

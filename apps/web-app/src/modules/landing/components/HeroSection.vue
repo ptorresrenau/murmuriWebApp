@@ -10,21 +10,19 @@
 @reference "@/assets/main.css";
 
 .wii-hero {
-  @apply flex flex-col items-center justify-center gap-4 px-6 py-16 text-center;
+  @apply flex w-full flex-col items-center justify-center gap-4 px-6 py-16 text-center;
 }
 
 .wii-title {
-  @apply text-6xl font-black  sm:text-8xl;
-  font-family: var(--font-flux);
+  @apply text-5xl font-black sm:text-7xl lg:text-8xl;
+  font-family: var(--font-space-age);
   color: var(--color-primary);
-  text-shadow: 0 10px 4px #ffff;
+  text-shadow: 0 10px 4px #fff;
 }
 
 .wii-description {
   @apply mt-5 max-w-xl leading-relaxed;
-  font-family: var(--font-flux);
-
+  font-family: var(--font-space-age);
   color: var(--color-base-content);
-  opacity: 0.7;
 }
 </style>

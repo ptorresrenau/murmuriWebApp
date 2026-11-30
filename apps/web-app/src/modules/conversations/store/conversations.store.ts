@@ -20,7 +20,7 @@ export const useConversationsStore = defineStore('conversations', () => {
     unreadCounts.value[conversationId] = 0;
   };
 
-  const addMessage = async (conversationId: string, messageContent: string) => {
+  const addMessage = async (conversationId: string, messageContent: string): Promise<boolean> => {
     try {
       const newMessage = await sendConversationMessageAction(conversationId, messageContent);
 
@@ -28,8 +28,11 @@ export const useConversationsStore = defineStore('conversations', () => {
         ['conversation', conversationId],
         (old: ConversationMessage[] = []) => [...old, newMessage],
       );
-    } catch (error) {
-      useToast().error(error);
+
+      return true;
+    } catch {
+      useToast().error('No se pudo enviar el mensaje');
+      return false;
     }
   };
 

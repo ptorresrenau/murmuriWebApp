@@ -24,7 +24,7 @@ export const useSocket = () => {
 
     socket.value?.on('new-message', (message: ConversationMessage) => {
       conversationsStore.receiveMessage(message);
-      useToast().info(`Tienes un nuevo mensaje de ${message.idUser}`);
+      useToast().info('Tienes un nuevo mensaje');
     });
 
     socket.value?.on('is_match', (newConversation: ConversationInfo) => {

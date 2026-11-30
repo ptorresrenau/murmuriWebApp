@@ -1,23 +1,31 @@
 <template>
   <div>
-    <MyProfileMenu @logout="onLogout" class="fixed top-6 right-6 z-20">Mi perfil</MyProfileMenu>
+    <MyProfileMenu class="fixed right-4 top-4 z-20 sm:right-6 sm:top-6" @logout="onLogout">
+      Mi perfil
+    </MyProfileMenu>
     <input ref="fileInput" type="file" accept="image/*" class="hidden" @change="onFileSelected" />
 
-    <div class="min-h-screen flex items-center justify-center px-10 py-20">
-      <div class="grid w-full max-w-6xl grid-cols-2 gap-12 items-start">
+    <main class="flex min-h-dvh items-center justify-center px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
+      <h1 class="sr-only">Mi perfil</h1>
+
+      <div class="grid w-full max-w-6xl grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-12">
         <!-- IZQUIERDA: info + solicitudes -->
         <div class="flex flex-col gap-6">
-          <div v-if="isLoading" class="flex flex-col items-center gap-4">
-            <div class="skeleton w-20 h-20 rounded-full" />
-            <div class="skeleton h-6 w-40" />
+          <div v-if="isLoading" class="flex flex-col items-center gap-4" role="status">
+            <span class="sr-only">Cargando perfil…</span>
+            <div class="skeleton h-20 w-20 rounded-full" aria-hidden="true" />
+            <div class="skeleton h-6 w-40" aria-hidden="true" />
           </div>
+
           <div
             v-else-if="isError"
             class="wii-requests flex flex-col items-center gap-4 text-center"
+            role="alert"
           >
             <p>No se pudo cargar tu perfil.</p>
             <button type="button" class="btn wii-button" @click="refetch()">Reintentar</button>
           </div>
+
           <template v-else>
             <div class="flex flex-col items-center gap-4">
               <!-- Medallón -->
@@ -45,9 +53,7 @@
             </div>
           </template>
 
-          <section>
-            <RequestList />
-          </section>
+          <RequestList />
         </div>
 
         <!-- DERECHA: fotos + conversaciones -->
@@ -59,12 +65,10 @@
             @edit="openFilePicker"
           />
 
-          <section>
-            <ConversationList @open-conversation="openConversation" />
-          </section>
+          <ConversationList @open-conversation="openConversation" />
         </div>
       </div>
-    </div>
+    </main>
 
     <ConversationModal
       v-if="activeConversationId && conversationOtherUser"
@@ -112,6 +116,7 @@ const {
 const conversationModalOpen = ref(false);
 const activeConversationId = ref<string | null>(null);
 const conversationOtherUser = ref<ConversationInfo['otherUser'] | null>(null);
+
 const openConversation = (conversationId: string, otherUser: ConversationInfo['otherUser']) => {
   activeConversationId.value = conversationId;
   conversationModalOpen.value = true;

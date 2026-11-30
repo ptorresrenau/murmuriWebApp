@@ -1,35 +1,42 @@
 <template>
-  <div class="min-h-screen flex flex-col items-center justify-center">
-    <div class="fixed top-10 right-10">
-      <LoginButton v-if="!authStore.isAuthenticated" @click="loginModalOpen = true">
-        Log In
-      </LoginButton>
+  <main class="flex min-h-dvh flex-col items-center justify-center px-4 py-20">
+    <div class="fixed right-4 top-4 z-20 sm:right-10 sm:top-10">
+      <CommonButton v-if="!authStore.isAuthenticated" type="button" @click="loginModalOpen = true">
+        Iniciar sesión
+      </CommonButton>
     </div>
 
     <UserMenu
       v-if="authStore.isAuthenticated"
+      class="fixed right-4 top-4 z-20 sm:right-10 sm:top-10"
       @logout="authStore.logout"
-      class="fixed top-10 right-10"
     >
       Bienvenid@
     </UserMenu>
 
     <HeroSection />
 
-    <SearchInput placeholder="Buscar usuario por id" @search="onPublicProfileSearch" />
+    <div class="w-full px-2">
+      <SearchInput
+        class="mx-auto"
+        placeholder="Buscar usuario por ID"
+        :loading="isSearching"
+        @search="onPublicProfileSearch"
+      />
+    </div>
 
     <LoginModal
       :open="loginModalOpen"
       @close="loginModalOpen = false"
-      @switchToRegister="registerModalOpen = true"
+      @switch-to-register="registerModalOpen = true"
     />
 
     <RegisterModal
       :open="registerModalOpen"
       @close="registerModalOpen = false"
-      @switchToLogin="loginModalOpen = true"
+      @switch-to-login="loginModalOpen = true"
     />
-  </div>
+  </main>
 </template>
 <script setup lang="ts">
 import HeroSection from '../components/HeroSection.vue';
@@ -44,7 +51,7 @@ import type { PublicProfile } from '@murmuriWebApp/shared';
 import { getPublicProfileAction } from '@/modules/profile/actions/get-public-profile.action.ts';
 import { useQueryClient } from '@tanstack/vue-query';
 import { useRouter } from 'vue-router';
-import LoginButton from '../components/LoginButton.vue';
+import CommonButton from '@/modules/common/components/CommonButton.vue';
 
 const authStore = useAuthStore();
 const toast = useToast();
@@ -53,18 +60,29 @@ const queryClient = useQueryClient();
 
 const loginModalOpen = ref(false);
 const registerModalOpen = ref(false);
+const isSearching = ref(false);
 
 const onPublicProfileSearch = async (idUser: string) => {
-  if (!idUser) return toast.error('Usuario vacío');
+  const trimmedId = idUser.trim();
+  if (!trimmedId) {
+    toast.error('Introduce un ID de usuario');
+    return;
+  }
+
+  isSearching.value = true;
+
   try {
-    await queryClient.query<PublicProfile>({
-      queryKey: ['publicProfile', idUser],
-      queryFn: () => getPublicProfileAction(idUser),
+    await queryClient.fetchQuery<PublicProfile>({
+      queryKey: ['publicProfile', trimmedId],
+      queryFn: () => getPublicProfileAction(trimmedId),
       staleTime: 1000 * 60 * 5,
     });
-    router.push(`/profile/${idUser}`);
+
+    await router.push({ name: 'public-profile', params: { idUser: trimmedId } });
   } catch {
-    toast.error('Este usuario no existe');
+    toast.error('No encontramos ningún usuario con ese ID');
+  } finally {
+    isSearching.value = false;
   }
 };
 </script>
