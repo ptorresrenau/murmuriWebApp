@@ -17,19 +17,19 @@ El proyecto está organizado como un monorepo que separa la SPA, la API y los co
 
 ## Stack y decisiones técnicas
 
-| Capa | Tecnología | Decisión |
-| --- | --- | --- |
-| Cliente | Vue 3 (Composition API) + Vite + TypeScript | Componentes de un solo archivo con tipado estricto y un arranque de desarrollo rápido. |
-| Estado del cliente | Pinia + TanStack Vue Query | Pinia guarda la sesión y el estado de la UI; Vue Query gestiona la caché de datos del servidor, la invalidación y los estados de carga. |
-| Interfaz | Tailwind CSS 4 + DaisyUI (tema `y2k`) | Tema propio y componentes base reutilizables (modales, botones, búsqueda) en `modules/common`. |
-| Tiempo real | Socket.IO (`socket.io-client` / `@nestjs/websockets`) | El cliente se conecta con el JWT en el handshake y escucha los eventos del servidor. |
-| API | NestJS 12 sobre Express | Arquitectura por módulos, inyección de dependencias, `ValidationPipe` global y guardas reutilizables. |
-| Persistencia | TypeORM + PostgreSQL | Entidades por dominio, carga automática de entidades y consultas tipadas desde los servicios. |
-| Autenticación | Passport + JWT + bcrypt | Decorador `@Auth()` compuesto, guard de roles y decorador `@GetUser()` para acceder al usuario autenticado. |
-| Eventos internos | `@nestjs/event-emitter` + `@nestjs/schedule` | El match se publica como evento y otra clase crea la conversación; un cron marca las solicitudes caducadas. |
-| Fotos | Cloudinary | Las imágenes se suben al proveedor y en la base de datos solo se guarda la URL. |
-| Contratos | `packages/shared` | Interfaces TypeScript (`AuthResponse`, `PublicProfile`, `ConversationMessage`, ...) importadas por backend y frontend: un único contrato para cada payload. |
-| Infraestructura | npm workspaces, Docker Compose y GitHub Actions | Un solo `npm install` para todo el monorepo, PostgreSQL aislado en local y CI que verifica lint y build. |
+| Capa               | Tecnología                                            | Decisión                                                                                                                                                    |
+| ------------------ | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cliente            | Vue 3 (Composition API) + Vite + TypeScript           | Componentes de un solo archivo con tipado estricto y un arranque de desarrollo rápido.                                                                      |
+| Estado del cliente | Pinia + TanStack Vue Query                            | Pinia guarda la sesión y el estado de la UI; Vue Query gestiona la caché de datos del servidor, la invalidación y los estados de carga.                     |
+| Interfaz           | Tailwind CSS 4 + DaisyUI (tema `y2k`)                 | Tema propio y componentes base reutilizables (modales, botones, búsqueda) en `modules/common`.                                                              |
+| Tiempo real        | Socket.IO (`socket.io-client` / `@nestjs/websockets`) | El cliente se conecta con el JWT en el handshake y escucha los eventos del servidor.                                                                        |
+| API                | NestJS 12 sobre Express                               | Arquitectura por módulos, inyección de dependencias, `ValidationPipe` global y guardas reutilizables.                                                       |
+| Persistencia       | TypeORM + PostgreSQL                                  | Entidades por dominio, carga automática de entidades y consultas tipadas desde los servicios.                                                               |
+| Autenticación      | Passport + JWT + bcrypt                               | Decorador `@Auth()` compuesto, guard de roles y decorador `@GetUser()` para acceder al usuario autenticado.                                                 |
+| Eventos internos   | `@nestjs/event-emitter` + `@nestjs/schedule`          | El match se publica como evento y otra clase crea la conversación; un cron marca las solicitudes caducadas.                                                 |
+| Fotos              | Cloudinary                                            | Las imágenes se suben al proveedor y en la base de datos solo se guarda la URL.                                                                             |
+| Contratos          | `packages/shared`                                     | Interfaces TypeScript (`AuthResponse`, `PublicProfile`, `ConversationMessage`, ...) importadas por backend y frontend: un único contrato para cada payload. |
+| Infraestructura    | npm workspaces, Docker Compose y GitHub Actions       | Un solo `npm install` para todo el monorepo, PostgreSQL aislado en local y CI que verifica lint y build.                                                    |
 
 ## Funcionalidades
 
@@ -160,20 +160,20 @@ El resultado son dos procesos independientes: la API sirve bajo `/api` y los Web
 
 Todas las rutas llevan el prefijo `/api`. Las protegidas esperan `Authorization: Bearer <JWT>`.
 
-| Método | Ruta | Descripción |
-| --- | --- | --- |
-| `POST` | `/auth/register` · `/auth/login` | Crear cuenta e iniciar sesión. |
-| `GET` | `/auth/check-status` · `/auth/public/:id_user` | Validar sesión y obtener un perfil público. |
-| `POST` | `/auth` | Actualizar el nombre completo. |
-| `POST` · `GET` | `/conversation-requests` | Enviar una solicitud y listar las propias. |
-| `GET` | `/conversations` | Listar conversaciones propias. |
-| `POST` | `/messages` | Enviar un mensaje en una conversación. |
-| `GET` | `/messages/:idConversation` · `/messages` | Mensajes de una conversación y contadores de no leídos. |
-| `PATCH` | `/messages/:idConversation` | Marcar una conversación como leída. |
-| `POST` · `GET` · `PATCH` · `DELETE` | `/photos` | Subir, listar, reordenar y borrar fotos. |
-| `POST` · `GET` · `DELETE` | `/interests` | Gestionar intereses del perfil. |
-| `POST` · `GET` | `/files/product` · `/files/product/:imageName` | Subida local de archivos y lectura. |
-| `GET` | `/seed` | Ejecutar el seed de datos de ejemplo. |
+| Método                              | Ruta                                           | Descripción                                             |
+| ----------------------------------- | ---------------------------------------------- | ------------------------------------------------------- |
+| `POST`                              | `/auth/register` · `/auth/login`               | Crear cuenta e iniciar sesión.                          |
+| `GET`                               | `/auth/check-status` · `/auth/public/:id_user` | Validar sesión y obtener un perfil público.             |
+| `POST`                              | `/auth`                                        | Actualizar el nombre completo.                          |
+| `POST` · `GET`                      | `/conversation-requests`                       | Enviar una solicitud y listar las propias.              |
+| `GET`                               | `/conversations`                               | Listar conversaciones propias.                          |
+| `POST`                              | `/messages`                                    | Enviar un mensaje en una conversación.                  |
+| `GET`                               | `/messages/:idConversation` · `/messages`      | Mensajes de una conversación y contadores de no leídos. |
+| `PATCH`                             | `/messages/:idConversation`                    | Marcar una conversación como leída.                     |
+| `POST` · `GET` · `PATCH` · `DELETE` | `/photos`                                      | Subir, listar, reordenar y borrar fotos.                |
+| `POST` · `GET` · `DELETE`           | `/interests`                                   | Gestionar intereses del perfil.                         |
+| `POST` · `GET`                      | `/files/product` · `/files/product/:imageName` | Subida local de archivos y lectura.                     |
+| `GET`                               | `/seed`                                        | Ejecutar el seed de datos de ejemplo.                   |
 
 El gateway de WebSockets recibe el JWT en el handshake y emite `new-message` al destinatario conectado y `clients-updated` con el listado de clientes en línea.
 
